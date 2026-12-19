@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>快手短视频内容生态与增长策略平台</title>
+  <style>
+    :root {
+      --bg: #F5F4FB;
+      --surface: #FFFFFF;
+      --ink: #2F315B;
+      --muted: #64678F;
+      --border: #E0DCF2;
+      --teal: #5B5CE6;
+      --cinnabar: #E0783E;
+      --crimson: #D95375;
+      --plum: #7C5CE6;
+      --amber: #2697B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+    }
+    /* 侧栏导航 */
+    .sidebar {
+      width: 248px;
+      background: #FFFFFF;
+      color: var(--ink);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      border-left: 4px solid var(--teal);
+      border-right: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid #ECE8F7; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 9px; background: var(--teal); color: #FFFFFF;
+      display: grid; place-items: center; font-weight: 700; font-size: 16px;
+    }
+    .brand h2 { font-family: "STZhongsong", "Microsoft YaHei", serif; font-size: 16px; letter-spacing: 0.4px; font-weight: 700; color: var(--ink); }
+    .brand p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .nav-label {
+      margin: 22px 0 10px; font-size: 12px; color: var(--teal);
+      font-family: "STZhongsong", "Microsoft YaHei", serif; font-weight: 700; letter-spacing: 0.5px;
+    }
+    .nav-btn {
+      width: 100%; text-align: left; background: #F4F3FA; color: #383462; border: 1px solid #DCD7F0;
+      border-radius: 8px; padding: 11px 14px; margin-bottom: 9px; font-size: 13.5px; cursor: pointer; transition: 0.16s;
+    }
+    .nav-btn:hover { background: #E6E2FA; color: var(--ink); }
+    .nav-btn.active { background: var(--teal); border-color: var(--teal); color: #FFFFFF; font-weight: 700; }
+    .baseline-card {
+      background: #F5F3FC; border: 1px solid #D9D2F0; border-top: 3px solid var(--teal);
+      border-radius: 10px; padding: 14px; margin-top: 20px; font-size: 12px;
+    }
+    .baseline-card h3 { color: var(--ink); font-size: 13px; margin-bottom: 10px; font-family: "STZhongsong", "Microsoft YaHei", serif; font-weight: 700; }
+    .baseline-row { display: flex; justify-content: space-between; margin-bottom: 7px; color: var(--muted); }
+    .baseline-row strong { color: var(--ink); font-family: "Bahnschrift", "Microsoft YaHei", sans-serif; }
+    .wrap { flex: 1; padding: 26px 32px; overflow-x: hidden; }
+    .page-header { text-align: center; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .accent-bar { display: inline-flex; gap: 4px; margin-bottom: 8px; }
+    .accent-bar span:first-child { width: 34px; height: 4px; background: var(--teal); border-radius: 2px; }
+    .accent-bar span:last-child { width: 18px; height: 4px; background: var(--cinnabar); border-radius: 2px; }
+    .page-header h1, .page-header h2 { font-family: "STZhongsong", "Microsoft YaHei", serif; font-size: 24px; font-weight: 700; color: var(--ink); }
+    .page-header p { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 13px; color: var(--muted); margin-top: 5px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px; margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; border-bottom: 3px solid var(--teal);
+      box-shadow: 0 4px 14px rgba(47, 49, 91, 0.05);
+    }
+    .kpi-card.orange { border-bottom-color: var(--cinnabar); }
+    .kpi-card.plum { border-bottom-color: var(--plum); }
+    .kpi-card.crimson { border-bottom-color: var(--crimson); }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-family: "Bahnschrift", "Microsoft YaHei", sans-serif; font-size: 26px; font-weight: 700; color: var(--ink); }
+    .kpi-sub { font-size: 12px; color: var(--teal); margin-top: 4px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px 22px; margin-bottom: 20px; box-shadow: 0 4px 14px rgba(30, 27, 75, 0.04);
+    }
+    .card h2 { font-family: "STZhongsong", "Microsoft YaHei", sans-serif; font-size: 17.5px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+    .card p.desc { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: #EFEBF9; color: var(--ink); text-align: left;
+      padding: 9px 10px; border-bottom: 2px solid var(--border);
+    }
+    td { padding: 8px 10px; border-bottom: 1px solid #ECE8F7; color: var(--ink); }
+    tr:hover td { background: #F7F5FC; }
+    .bar-wrap { background: #ECE8F7; height: 10px; border-radius: 6px; overflow: hidden; min-width: 90px; }
+    .bar-fill { height: 100%; background: var(--teal); border-radius: 6px; }
+    .bar-fill.orange { background: var(--cinnabar); }
+    .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 16px; }
+    .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    select, input[type="range"] {
+      padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+      background: #FFFFFF; color: var(--ink); font-size: 13px;
+    }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; }
+    .chart-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .chart-item h3 { font-size: 14px; margin-bottom: 8px; color: var(--ink); }
+    .chart-item img { width: 100%; border-radius: 6px; border: 1px solid #ECE8F7; background: #FFFFFF; }
+    .foot-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 26px; }
+    .foot-note a { color: var(--cinnabar); text-decoration: none; margin: 0 8px; }
+    @media (max-width: 980px) { body { flex-direction: column; } .sidebar { width: 100%; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-badge">快</div>
+        <div>
+          <h2>短视频生态分析</h2>
+          <p>短视频运营分析报表</p>
+        </div>
+      </div>
+      <div class="nav-label">页面导航</div>
+      <button class="nav-btn active" onclick="switchTab('overview', this)">生态总览</button>
+      <button class="nav-btn" onclick="switchTab('abtest', this)">入口与公平对照</button>
+      <button class="nav-btn" onclick="switchTab('gems', this)">潜力内容筛选</button>
+      <button class="nav-btn" onclick="switchTab('simulator', this)">调度收益测算</button>
+      <button class="nav-btn" onclick="switchTab('gallery', this)">分析图集与交付物</button>
+    </div>
+    <div class="baseline-card">
+      <h3>核心数据概览</h3>
+      <div class="baseline-row"><span>展示总量</span><strong>262.27万次</strong></div>
+      <div class="baseline-row"><span>活跃用户</span><strong>27,285人</strong></div>
+      <div class="baseline-row"><span>覆盖视频</span><strong>7,583条</strong></div>
+      <div class="baseline-row"><span>常规长播率</span><strong>35.16%</strong></div>
+      <div class="baseline-row"><span>潜力视频数</span><strong>1,124条</strong></div>
+    </div>
+  </aside>
+
+  <main class="wrap">
+    <div class="page-header">
+      <div class="accent-bar"><span></span><span></span></div>
+      <h1>快手短视频内容生态与增长策略平台</h1>
+      <p>真实随机曝光去偏 · 多维负反馈与留存分析 · 重排效果测算</p>
+    </div>
+    <!-- 视图 1：生态总览 -->
+    <section id="tab-overview" class="panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">全周期总展示量</div>
+          <div class="kpi-val">2,622,668次</div>
+          <div class="kpi-sub">覆盖27,285名活跃用户、7,583条视频</div>
+        </div>
+        <div class="kpi-card orange">
+          <div class="kpi-label">主推荐页常规长播率</div>
+          <div class="kpi-val">35.16%</div>
+          <div class="kpi-sub">同期同入口纯随机基准为 8.53%</div>
+        </div>
+        <div class="kpi-card plum">
+          <div class="kpi-label">创作者流量集中度指数</div>
+          <div class="kpi-val">0.791</div>
+          <div class="kpi-sub">纯随机对照组集中度为 0.179</div>
+        </div>
+        <div class="kpi-card crimson">
+          <div class="kpi-label">低曝光高完播潜力视频</div>
+          <div class="kpi-val">1,124条</div>
+          <div class="kpi-sub">展示量低于中位数，去偏长播率高于均值</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>每日长播完播率常规与随机对比曲线</h2>
+          <p class="desc">悬停数据点查看每日精确数值，虚线代表随机流基准值 8.53%</p>
+          <svg id="svg-daily-lvr" viewBox="0 0 640 250" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+        <div class="card">
+          <h2>视频曝光十分位流量占比与去偏长播率</h2>
+          <p class="desc">柱状代表常规流各十分位曝光占比，折线代表去偏后真实长播率</p>
+          <svg id="svg-deciles-ips" viewBox="0 0 640 250" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>各阶段全站核心指标汇总</h2>
+        <p class="desc">按统一规则处理播放时长，负值归零、5分钟以上封顶，并防止标签连表造成数据重复计数</p>
+        <table id="tbl-kpi"></table>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>创作者各梯队流量占比与随机质量对比</h2>
+          <p class="desc">前1,000名创作者占常规池76.6%展示机会，其余5,510名作者在随机测试中占82.7%且长播率为7.62%</p>
+          <table id="tbl-creator"></table>
+        </div>
+        <div class="card">
+          <h2>短视频常规推荐互动漏斗</h2>
+          <p class="desc">主推荐页越深入的互动环节（长播、赞评转关、进主页、关注），推荐策略相对随机流的放大倍数越高，关注放大5.32倍</p>
+          <table id="tbl-funnel"></table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>新标签探索与兴趣多样性跨期留存</h2>
+          <p class="desc">同批用户内容标签多样性在常规流为2.78比特，随机流为3.48比特；高兴趣多样性群体后期日均停留4.51分钟，高于窄兴趣群体37.1%</p>
+          <table id="tbl-bubble"></table>
+        </div>
+        <div class="card">
+          <h2>评论区停留深度与负反馈对比</h2>
+          <p class="desc">评论区停留1至5秒对应17.83次/万次反感，停留20秒及以上群体关注转化率0.751%且反感次数为0</p>
+          <table id="tbl-cmt"></table>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h2>播放留存时长与发布天数对比</h2>
+          <p class="desc">主推荐页第3秒留存率常规流为66.26%，随机流为37.16%；发布超过22天的视频在随机测试中仍保持稳定长播率</p>
+          <table id="tbl-surv"></table>
+        </div>
+        <div class="card">
+          <h2>单次连续观看位置衰减与注册时长变化</h2>
+          <p class="desc">连续观看到第16条及以上时常规长播率下降12.6个百分点，注册超过730天的老用户关注转化率有所下降</p>
+          <table id="tbl-fat"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图 2：入口差异与公平对照 -->
+    <section id="tab-abtest" class="panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>各分发入口流量占比差异分析</h2>
+          <p class="desc">纯随机测试99.3%集中在主推荐页1号入口，若混算其余入口会把常规点击率从49.81%压低为44.50%，产生5.31个百分点偏差</p>
+          <table id="tbl-tabs"></table>
+        </div>
+        <div class="card">
+          <h2>主推荐页同入口双样本显著性检验</h2>
+          <p class="desc">对比常规推荐223,513条与纯随机对照1,178,025条记录，全部正向指标检验P值均小于0.0001</p>
+          <table id="tbl-ab"></table>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h2>不同活跃度用户推荐提升幅度</h2>
+          <p class="desc">推荐策略给低活跃预警人群带来的长播率提升最高，达到32.28个百分点</p>
+          <table id="tbl-tiers"></table>
+        </div>
+        <div class="card">
+          <h2>去除热门偏差后效果拆解与时长完成比</h2>
+          <p class="desc">调整视频曝光权重后，两组长播率相差20.66个百分点。长视频平均播放秒数更多，完成比例更低</p>
+          <table id="tbl-ope"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图 3：潜力内容筛查 -->
+    <section id="tab-gems" class="panel">
+      <div class="card">
+        <h2>低曝光高完播潜力视频筛选器</h2>
+        <p class="desc">从1,124条低曝光高完播潜力视频中筛选重点扶持名单，按视频时长与最低去偏长播率交互过滤</p>
+        <div class="controls">
+          <label>时长档位
+            <select id="gem-dur-filter" onchange="renderGems()">
+              <option value="ALL">全部时长档位</option>
+            </select>
+          </label>
+          <label>最低去偏长播率 <strong id="gem-lv-lbl">15%</strong>
+            <input id="gem-lv-slider" aria-label="候选视频最低长播率" type="range" min="10" max="28" value="15" oninput="renderGems()" />
+          </label>
+        </div>
+        <table id="tbl-gems"></table>
+      </div>
+    </section>
+
+    <!-- 视图 4：多目标重排与调度收益模拟器 -->
+    <section id="tab-simulator" class="panel">
+      <div class="card">
+        <h2>流量调度比例与多目标优化测算模拟器</h2>
+        <p class="desc">拖动滑块模拟将高曝光低完播视频流量重分配给潜力视频，并结合广告限频与低活跃人群排序优化的年化增量</p>
+        <div class="controls">
+          <label>低效流量调拨比例 <strong id="sim-ratio-lbl">10% (基准情景)</strong>
+            <input id="sim-ratio" aria-label="展示调拨比例" type="range" min="5" max="15" step="1" value="10" oninput="updateSimulator()" />
+          </label>
+          <label>长播防流失策略强度 <strong id="sim-int-lbl">1.0倍</strong>
+            <input id="sim-int" aria-label="长播防流失策略强度" type="range" min="0.5" max="1.5" step="0.1" value="1.0" oninput="updateSimulator()" />
+          </label>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card orange">
+            <div class="kpi-label">样本池年化新增高质量长播</div>
+            <div class="kpi-val" id="sim-out-lv">+16,097次</div>
+            <div class="kpi-sub">含潜力内容加推与中低活人群排序优化</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">样本池年化新增有效观看时长</div>
+            <div class="kpi-val" id="sim-out-hrs">+302.7小时</div>
+            <div class="kpi-sub">由去偏长播秒数差与平均观看时长提升折算</div>
+          </div>
+          <div class="kpi-card crimson">
+            <div class="kpi-label">年化预计减少点不喜欢次数</div>
+            <div class="kpi-val" id="sim-out-hate">-173次</div>
+            <div class="kpi-sub">来自商业广告精准定向与反感惩罚策略</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>随机测试集多目标重排权重方案对比</h2>
+        <p class="desc">加入长播权重与负反馈惩罚后，前20%推荐位长播率提升至16.73%，且反感频率(次/万次)明显降低</p>
+        <table id="tbl-rerank"></table>
+      </div>
+    </section>
+
+    <!-- 视图 5：高清图集与交付物 -->
+    <section id="tab-gallery" class="panel">
+      <div class="card">
+        <h2>分析图集与交付入口</h2>
+        <p class="desc">支持本地离线查看与仓库在线访问全部 18 张分析图表与正式总结报告</p>
+        <div class="controls">
+          
+          <a id="link-pdf" href="../assets/executive_summary.pdf" target="_blank" rel="noopener" style="background:#EFEBF9;border:1px solid var(--border);color:var(--ink);padding:8px 16px;border-radius:7px;text-decoration:none;font-size:13px;font-weight:700;">查看一页简报 PDF</a>
+          <a id="link-report" href="./business_report.md" target="_blank" rel="noopener" style="background:var(--teal);color:#FFFFFF;padding:8px 16px;border-radius:7px;text-decoration:none;font-size:13px;font-weight:700;">阅读正式总结报告</a>
+        </div>
+      </div>
+      <div class="gallery-grid" id="gallery-box"></div>
+    </section>
+
+    <div class="foot-note">
+      快手短视频运营分析工程 · MySQL 8.4 + Python 统计分析与机器学习 + Power BI 交互看板
+      <a id="link-readme" href="../README.md" target="_blank" rel="noopener">项目说明</a> · 
+    </div>
+  </main>
+
+  <script>
+    const PAYLOAD = {"kpis": [{"log_period": "实验前标准流", "stream_code": "standard_pre", "exposures": 1141112, "unique_users": 26210, "unique_videos": 7538, "click_rate_pct": 46.34, "long_view_rate_pct": 33.66, "quality_view_rate_pct": 33.65, "strong_engage_rate_pct": 2.23, "like_rate_pct": 1.87, "hate_rate_pct": 0.0421, "avg_effective_play_s": 23.07}, {"log_period": "实验期标准流", "stream_code": "standard_exp", "exposures": 295497, "unique_users": 25877, "unique_videos": 6618, "click_rate_pct": 44.5, "long_view_rate_pct": 31.34, "quality_view_rate_pct": 31.32, "strong_engage_rate_pct": 2.12, "like_rate_pct": 1.77, "hate_rate_pct": 0.0778, "avg_effective_play_s": 21.28}, {"log_period": "实验期随机流", "stream_code": "random_exp", "exposures": 1186059, "unique_users": 27285, "unique_videos": 7583, "click_rate_pct": 17.62, "long_view_rate_pct": 8.5, "quality_view_rate_pct": 8.49, "strong_engage_rate_pct": 0.56, "like_rate_pct": 0.48, "hate_rate_pct": 0.1139, "avg_effective_play_s": 6.9}], "daily": [{"event_date": "2022-04-09", "stream_code": "standard_pre", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 52736, "dau": 13561, "click_rate_pct": 44.72, "long_view_rate_pct": 33.62, "hate_rate_pct": 0.0398, "avg_effective_play_s": 23.18, "event_date_str": "2022-04-09"}, {"event_date": "2022-04-10", "stream_code": "standard_pre", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 227808, "dau": 21011, "click_rate_pct": 46.74, "long_view_rate_pct": 34.09, "hate_rate_pct": 0.0329, "avg_effective_play_s": 24.34, "event_date_str": "2022-04-10"}, {"event_date": "2022-04-11", "stream_code": "standard_pre", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 278835, "dau": 21110, "click_rate_pct": 45.78, "long_view_rate_pct": 33.3, "hate_rate_pct": 0.0377, "avg_effective_play_s": 23.35, "event_date_str": "2022-04-11"}, {"event_date": "2022-04-12", "stream_code": "standard_pre", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 166076, "dau": 20073, "click_rate_pct": 45.59, "long_view_rate_pct": 33.22, "hate_rate_pct": 0.0409, "avg_effective_play_s": 22.73, "event_date_str": "2022-04-12"}, {"event_date": "2022-04-13", "stream_code": "standard_pre", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 94711, "dau": 18163, "click_rate_pct": 44.5, "long_view_rate_pct": 31.71, "hate_rate_pct": 0.0412, "avg_effective_play_s": 21.56, "event_date_str": "2022-04-13"}, {"event_date": "2022-04-14", "stream_code": "standard_pre", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 71252, "dau": 16910, "click_rate_pct": 44.74, "long_view_rate_pct": 31.95, "hate_rate_pct": 0.0463, "avg_effective_play_s": 21.85, "event_date_str": "2022-04-14"}, {"event_date": "2022-04-15", "stream_code": "standard_pre", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 58892, "dau": 16035, "click_rate_pct": 50.23, "long_view_rate_pct": 36.34, "hate_rate_pct": 0.0357, "avg_effective_play_s": 23.57, "event_date_str": "2022-04-15"}, {"event_date": "2022-04-16", "stream_code": "standard_pre", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 60904, "dau": 15520, "click_rate_pct": 51.59, "long_view_rate_pct": 37.7, "hate_rate_pct": 0.0821, "avg_effective_play_s": 23.83, "event_date_str": "2022-04-16"}, {"event_date": "2022-04-17", "stream_code": "standard_pre", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 44023, "dau": 14545, "click_rate_pct": 49.69, "long_view_rate_pct": 36.44, "hate_rate_pct": 0.0568, "avg_effective_play_s": 23.48, "event_date_str": "2022-04-17"}, {"event_date": "2022-04-18", "stream_code": "standard_pre", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 24560, "dau": 11025, "click_rate_pct": 46.13, "long_view_rate_pct": 33.08, "hate_rate_pct": 0.0489, "avg_effective_play_s": 22.19, "event_date_str": "2022-04-18"}, {"event_date": "2022-04-19", "stream_code": "standard_pre", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 20443, "dau": 9909, "click_rate_pct": 45.03, "long_view_rate_pct": 32.29, "hate_rate_pct": 0.0293, "avg_effective_play_s": 21.06, "event_date_str": "2022-04-19"}, {"event_date": "2022-04-20", "stream_code": "standard_pre", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 20851, "dau": 10076, "click_rate_pct": 43.52, "long_view_rate_pct": 31.14, "hate_rate_pct": 0.048, "avg_effective_play_s": 19.97, "event_date_str": "2022-04-20"}, {"event_date": "2022-04-21", "stream_code": "standard_pre", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 20021, "dau": 9858, "click_rate_pct": 44.5, "long_view_rate_pct": 31.46, "hate_rate_pct": 0.0749, "avg_effective_play_s": 20.64, "event_date_str": "2022-04-21"}, {"event_date": "2022-04-22", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 22283, "dau": 10747, "click_rate_pct": 45.05, "long_view_rate_pct": 31.86, "hate_rate_pct": 0.0628, "avg_effective_play_s": 21.26, "event_date_str": "2022-04-22"}, {"event_date": "2022-04-22", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 24849, "dau": 7131, "click_rate_pct": 17.14, "long_view_rate_pct": 8.24, "hate_rate_pct": 0.1087, "avg_effective_play_s": 6.75, "event_date_str": "2022-04-22"}, {"event_date": "2022-04-23", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 26645, "dau": 11612, "click_rate_pct": 47.15, "long_view_rate_pct": 33.82, "hate_rate_pct": 0.0413, "avg_effective_play_s": 21.62, "event_date_str": "2022-04-23"}, {"event_date": "2022-04-23", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 52359, "dau": 10145, "click_rate_pct": 17.48, "long_view_rate_pct": 8.63, "hate_rate_pct": 0.1318, "avg_effective_play_s": 6.86, "event_date_str": "2022-04-23"}, {"event_date": "2022-04-24", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 18240, "dau": 9336, "click_rate_pct": 43.84, "long_view_rate_pct": 30.31, "hate_rate_pct": 0.0822, "avg_effective_play_s": 20.69, "event_date_str": "2022-04-24"}, {"event_date": "2022-04-24", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 44441, "dau": 9422, "click_rate_pct": 16.61, "long_view_rate_pct": 7.99, "hate_rate_pct": 0.081, "avg_effective_play_s": 6.73, "event_date_str": "2022-04-24"}, {"event_date": "2022-04-25", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 14911, "dau": 8297, "click_rate_pct": 43.87, "long_view_rate_pct": 31.23, "hate_rate_pct": 0.1006, "avg_effective_play_s": 21.61, "event_date_str": "2022-04-25"}, {"event_date": "2022-04-25", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 41837, "dau": 9135, "click_rate_pct": 16.42, "long_view_rate_pct": 7.77, "hate_rate_pct": 0.11, "avg_effective_play_s": 6.39, "event_date_str": "2022-04-25"}, {"event_date": "2022-04-26", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 14530, "dau": 8121, "click_rate_pct": 44.05, "long_view_rate_pct": 31.14, "hate_rate_pct": 0.0688, "avg_effective_play_s": 21.61, "event_date_str": "2022-04-26"}, {"event_date": "2022-04-26", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 42367, "dau": 9054, "click_rate_pct": 16.11, "long_view_rate_pct": 7.76, "hate_rate_pct": 0.0755, "avg_effective_play_s": 6.48, "event_date_str": "2022-04-26"}, {"event_date": "2022-04-27", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 14328, "dau": 8062, "click_rate_pct": 42.14, "long_view_rate_pct": 29.73, "hate_rate_pct": 0.0489, "avg_effective_play_s": 21.23, "event_date_str": "2022-04-27"}, {"event_date": "2022-04-27", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 41737, "dau": 9031, "click_rate_pct": 16.55, "long_view_rate_pct": 8.07, "hate_rate_pct": 0.1198, "avg_effective_play_s": 6.64, "event_date_str": "2022-04-27"}, {"event_date": "2022-04-28", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 13972, "dau": 7807, "click_rate_pct": 41.95, "long_view_rate_pct": 28.99, "hate_rate_pct": 0.0429, "avg_effective_play_s": 21.07, "event_date_str": "2022-04-28"}, {"event_date": "2022-04-28", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 40748, "dau": 8943, "click_rate_pct": 16.56, "long_view_rate_pct": 7.86, "hate_rate_pct": 0.0908, "avg_effective_play_s": 6.6, "event_date_str": "2022-04-28"}, {"event_date": "2022-04-29", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 15839, "dau": 8703, "click_rate_pct": 43.43, "long_view_rate_pct": 30.11, "hate_rate_pct": 0.101, "avg_effective_play_s": 20.72, "event_date_str": "2022-04-29"}, {"event_date": "2022-04-29", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 49595, "dau": 11855, "click_rate_pct": 16.82, "long_view_rate_pct": 8.0, "hate_rate_pct": 0.1028, "avg_effective_play_s": 6.61, "event_date_str": "2022-04-29"}, {"event_date": "2022-04-30", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 21204, "dau": 10129, "click_rate_pct": 46.14, "long_view_rate_pct": 32.36, "hate_rate_pct": 0.0519, "avg_effective_play_s": 21.27, "event_date_str": "2022-04-30"}, {"event_date": "2022-04-30", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 62716, "dau": 13935, "click_rate_pct": 17.06, "long_view_rate_pct": 8.21, "hate_rate_pct": 0.11, "avg_effective_play_s": 6.67, "event_date_str": "2022-04-30"}, {"event_date": "2022-05-01", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 20790, "dau": 9857, "click_rate_pct": 45.3, "long_view_rate_pct": 31.84, "hate_rate_pct": 0.0673, "avg_effective_play_s": 21.25, "event_date_str": "2022-05-01"}, {"event_date": "2022-05-01", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 62044, "dau": 13845, "click_rate_pct": 17.07, "long_view_rate_pct": 8.09, "hate_rate_pct": 0.1483, "avg_effective_play_s": 6.72, "event_date_str": "2022-05-01"}, {"event_date": "2022-05-02", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 19554, "dau": 9541, "click_rate_pct": 45.38, "long_view_rate_pct": 32.09, "hate_rate_pct": 0.1483, "avg_effective_play_s": 21.18, "event_date_str": "2022-05-02"}, {"event_date": "2022-05-02", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 85874, "dau": 16356, "click_rate_pct": 17.68, "long_view_rate_pct": 8.4, "hate_rate_pct": 0.1351, "avg_effective_play_s": 6.8, "event_date_str": "2022-05-02"}, {"event_date": "2022-05-03", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 18943, "dau": 9447, "click_rate_pct": 44.75, "long_view_rate_pct": 31.68, "hate_rate_pct": 0.1003, "avg_effective_play_s": 21.08, "event_date_str": "2022-05-03"}, {"event_date": "2022-05-03", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 109627, "dau": 18063, "click_rate_pct": 18.29, "long_view_rate_pct": 8.92, "hate_rate_pct": 0.1113, "avg_effective_play_s": 7.09, "event_date_str": "2022-05-03"}, {"event_date": "2022-05-04", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 17600, "dau": 9028, "click_rate_pct": 44.48, "long_view_rate_pct": 31.39, "hate_rate_pct": 0.0966, "avg_effective_play_s": 21.64, "event_date_str": "2022-05-04"}, {"event_date": "2022-05-04", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 108543, "dau": 17874, "click_rate_pct": 18.24, "long_view_rate_pct": 8.78, "hate_rate_pct": 0.117, "avg_effective_play_s": 7.11, "event_date_str": "2022-05-04"}, {"event_date": "2022-05-05", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 13390, "dau": 7520, "click_rate_pct": 43.16, "long_view_rate_pct": 30.12, "hate_rate_pct": 0.0971, "avg_effective_play_s": 21.7, "event_date_str": "2022-05-05"}, {"event_date": "2022-05-05", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 97170, "dau": 16704, "click_rate_pct": 17.97, "long_view_rate_pct": 8.71, "hate_rate_pct": 0.0988, "avg_effective_play_s": 7.19, "event_date_str": "2022-05-05"}, {"event_date": "2022-05-06", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 13834, "dau": 7695, "click_rate_pct": 42.46, "long_view_rate_pct": 29.55, "hate_rate_pct": 0.1012, "avg_effective_play_s": 20.47, "event_date_str": "2022-05-06"}, {"event_date": "2022-05-06", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 103245, "dau": 16696, "click_rate_pct": 18.47, "long_view_rate_pct": 9.1, "hate_rate_pct": 0.0988, "avg_effective_play_s": 7.24, "event_date_str": "2022-05-06"}, {"event_date": "2022-05-07", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 13687, "dau": 7778, "click_rate_pct": 43.71, "long_view_rate_pct": 30.81, "hate_rate_pct": 0.0658, "avg_effective_play_s": 21.35, "event_date_str": "2022-05-07"}, {"event_date": "2022-05-07", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 103982, "dau": 17287, "click_rate_pct": 18.2, "long_view_rate_pct": 8.75, "hate_rate_pct": 0.1202, "avg_effective_play_s": 7.05, "event_date_str": "2022-05-07"}, {"event_date": "2022-05-08", "stream_code": "standard_exp", "stream_cn": "常规推荐流", "is_rand": 0, "exposures": 15747, "dau": 8511, "click_rate_pct": 45.5, "long_view_rate_pct": 32.27, "hate_rate_pct": 0.0635, "avg_effective_play_s": 21.97, "event_date_str": "2022-05-08"}, {"event_date": "2022-05-08", "stream_code": "random_exp", "stream_cn": "纯随机展示流", "is_rand": 1, "exposures": 114925, "dau": 17466, "click_rate_pct": 17.99, "long_view_rate_pct": 8.64, "hate_rate_pct": 0.134, "avg_effective_play_s": 6.94, "event_date_str": "2022-05-08"}], "tabs": [{"tab": 1, "std_exposures": 223513, "std_click_pct": 49.81, "std_lv_pct": 35.16, "std_hate_pct": 0.0823, "rand_exposures": 1178025, "rand_click_pct": 17.73, "rand_lv_pct": 8.53, "std_share_pct": 75.64, "rand_share_pct": 99.32}, {"tab": 0, "std_exposures": 28074, "std_click_pct": 8.45, "std_lv_pct": 3.59, "std_hate_pct": 0.057, "rand_exposures": 0, "rand_click_pct": 0.0, "rand_lv_pct": 0.0, "std_share_pct": 9.5, "rand_share_pct": 0.0}, {"tab": 4, "std_exposures": 17641, "std_click_pct": 59.79, "std_lv_pct": 45.75, "std_hate_pct": 0.0624, "rand_exposures": 0, "rand_click_pct": 0.0, "rand_lv_pct": 0.0, "std_share_pct": 5.97, "rand_share_pct": 0.0}, {"tab": 6, "std_exposures": 13114, "std_click_pct": 16.4, "std_lv_pct": 8.98, "std_hate_pct": 0.0458, "rand_exposures": 0, "rand_click_pct": 0.0, "rand_lv_pct": 0.0, "std_share_pct": 4.44, "rand_share_pct": 0.0}, {"tab": 2, "std_exposures": 9073, "std_click_pct": 48.04, "std_lv_pct": 36.6, "std_hate_pct": 0.1212, "rand_exposures": 764, "rand_click_pct": 11.39, "rand_lv_pct": 4.58, "std_share_pct": 3.07, "rand_share_pct": 0.06}, {"tab": 8, "std_exposures": 1358, "std_click_pct": 3.98, "std_lv_pct": 2.14, "std_hate_pct": 0.0736, "rand_exposures": 0, "rand_click_pct": 0.0, "rand_lv_pct": 0.0, "std_share_pct": 0.46, "rand_share_pct": 0.0}, {"tab": 5, "std_exposures": 767, "std_click_pct": 24.25, "std_lv_pct": 14.73, "std_hate_pct": 0.0, "rand_exposures": 0, "rand_click_pct": 0.0, "rand_lv_pct": 0.0, "std_share_pct": 0.26, "rand_share_pct": 0.0}, {"tab": 12, "std_exposures": 638, "std_click_pct": 12.7, "std_lv_pct": 11.13, "std_hate_pct": 0.0, "rand_exposures": 0, "rand_click_pct": 0.0, "rand_lv_pct": 0.0, "std_share_pct": 0.22, "rand_share_pct": 0.0}], "ab": [{"metric_code": "is_click", "metric_cn": "点击播放率(%)", "std_n": 223513, "std_value": 49.8101, "std_ci_low": 49.6028, "std_ci_high": 50.0174, "rand_n": 1178025, "rand_value": 17.7286, "rand_ci_low": 17.6597, "rand_ci_high": 17.7976, "abs_diff": 32.0815, "rel_lift_pct": 180.96, "test_stat": 331.2108, "p_value": 0.0, "is_significant_99": true}, {"metric_code": "long_view", "metric_cn": "长播完播率(%)", "std_n": 223513, "std_value": 35.1622, "std_ci_low": 34.9645, "std_ci_high": 35.3604, "rand_n": 1178025, "rand_value": 8.5348, "rand_ci_low": 8.4845, "rand_ci_high": 8.5854, "abs_diff": 26.6274, "rel_lift_pct": 311.99, "test_stat": 345.671, "p_value": 0.0, "is_significant_99": true}, {"metric_code": "is_quality_view", "metric_cn": "高质量观看率(%)", "std_n": 223513, "std_value": 35.1402, "std_ci_low": 34.9426, "std_ci_high": 35.3384, "rand_n": 1178025, "rand_value": 8.5268, "rand_ci_low": 8.4765, "rand_ci_high": 8.5774, "abs_diff": 26.6134, "rel_lift_pct": 312.11, "test_stat": 345.6077, "p_value": 0.0, "is_significant_99": true}, {"metric_code": "is_strong_engage", "metric_cn": "积极互动率(%)", "std_n": 223513, "std_value": 2.3949, "std_ci_low": 2.3324, "std_ci_high": 2.4591, "rand_n": 1178025, "rand_value": 0.5594, "rand_ci_low": 0.5461, "rand_ci_high": 0.573, "abs_diff": 1.8355, "rel_lift_pct": 328.12, "test_stat": 86.5548, "p_value": 0.0, "is_significant_99": true}, {"metric_code": "is_like", "metric_cn": "点赞率(%)", "std_n": 223513, "std_value": 2.003, "std_ci_low": 1.9458, "std_ci_high": 2.0619, "rand_n": 1178025, "rand_value": 0.4815, "rand_ci_low": 0.4691, "rand_ci_high": 0.4941, "abs_diff": 1.5215, "rel_lift_pct": 316.01, "test_stat": 77.7815, "p_value": 0.0, "is_significant_99": true}, {"metric_code": "is_hate", "metric_cn": "点不喜欢比例(%)", "std_n": 223513, "std_value": 0.0823, "std_ci_low": 0.0713, "std_ci_high": 0.0951, "rand_n": 1178025, "rand_value": 0.1132, "rand_ci_low": 0.1073, "rand_ci_high": 0.1195, "abs_diff": -0.0309, "rel_lift_pct": -27.3, "test_stat": -4.0742, "p_value": 4.616382149029473e-05, "is_significant_99": true}, {"metric_code": "effective_play_s", "metric_cn": "平均有效观看时长(秒)", "std_n": 223513, "std_value": 24.277, "std_ci_low": 24.1, "std_ci_high": 24.454, "rand_n": 1178025, "rand_value": 6.934, "rand_ci_low": 6.901, "rand_ci_high": 6.966, "abs_diff": 17.343, "rel_lift_pct": 250.14, "test_stat": 189.0263, "p_value": 0.0, "is_significant_99": true}], "tiers": [{"active_tier_cn": "全勤高粘性用户", "std_exposures": 146300, "std_click_pct": 47.0, "std_lv_pct": 32.9, "std_hate_pct": 0.0499, "std_play_s": 23.44, "rand_exposures": 828337, "rand_click_pct": 17.01, "rand_lv_pct": 8.16, "rand_hate_pct": 0.0897, "rand_play_s": 6.75, "lv_gain_pp": 24.74, "lv_lift_ratio": 4.03}, {"active_tier_cn": "高活跃核心用户", "std_exposures": 45987, "std_click_pct": 53.64, "std_lv_pct": 38.53, "std_hate_pct": 0.1674, "std_play_s": 26.16, "rand_exposures": 233649, "rand_click_pct": 19.15, "rand_lv_pct": 9.4, "rand_hate_pct": 0.1374, "rand_play_s": 7.41, "lv_gain_pp": 29.13, "lv_lift_ratio": 4.1}, {"active_tier_cn": "中活跃成长用户", "std_exposures": 22607, "std_click_pct": 57.79, "std_lv_pct": 41.3, "std_hate_pct": 0.1194, "std_play_s": 25.5, "rand_exposures": 81830, "rand_click_pct": 20.0, "rand_lv_pct": 9.32, "rand_hate_pct": 0.2847, "rand_play_s": 7.16, "lv_gain_pp": 31.98, "lv_lift_ratio": 4.43}, {"active_tier_cn": "低活跃流失预警用户", "std_exposures": 2980, "std_click_pct": 61.38, "std_lv_pct": 44.4, "std_hate_pct": 0.0671, "std_play_s": 26.31, "rand_exposures": 9845, "rand_click_pct": 23.64, "rand_lv_pct": 12.12, "rand_hate_pct": 0.132, "rand_play_s": 8.84, "lv_gain_pp": 32.28, "lv_lift_ratio": 3.66}, {"active_tier_cn": "新客与回流用户", "std_exposures": 5615, "std_click_pct": 53.41, "std_lv_pct": 36.99, "std_hate_pct": 0.089, "std_play_s": 24.83, "rand_exposures": 24083, "rand_click_pct": 18.51, "rand_lv_pct": 8.87, "rand_hate_pct": 0.0997, "rand_play_s": 7.25, "lv_gain_pp": 28.12, "lv_lift_ratio": 4.17}, {"active_tier_cn": "未知活跃度", "std_exposures": 24, "std_click_pct": 41.67, "std_lv_pct": 29.17, "std_hate_pct": 0.0, "std_play_s": 12.82, "rand_exposures": 281, "rand_click_pct": 16.37, "rand_lv_pct": 7.83, "rand_hate_pct": 0.0, "rand_play_s": 4.97, "lv_gain_pp": 21.34, "lv_lift_ratio": 3.73}], "gems": [{"video_id": 847, "author_id": 6655673, "primary_tag": "39", "upload_type": "影集模板创作", "duration_bucket": "长视频(120秒以上)", "video_duration_s": 179.8, "std_exp_cnt": 0, "rand_exp_cnt": 162, "ips_long_view_rate": 0.4236, "unbiased_play_s": 23.38, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 36.9708, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 3687, "author_id": 5978790, "primary_tag": "28", "upload_type": "网页端上传", "duration_bucket": "极短视频(10秒内)", "video_duration_s": 8.27, "std_exp_cnt": 1, "rand_exp_cnt": 147, "ips_long_view_rate": 0.3749, "unbiased_play_s": 7.35, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 31.8088, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 7305, "author_id": 8639872, "primary_tag": "17", "upload_type": "短视频导入", "duration_bucket": "极短视频(10秒内)", "video_duration_s": 8.37, "std_exp_cnt": 1, "rand_exp_cnt": 171, "ips_long_view_rate": 0.3638, "unbiased_play_s": 7.86, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 30.4364, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 3129, "author_id": 6770601, "primary_tag": "39", "upload_type": "长视频导入", "duration_bucket": "长视频(120秒以上)", "video_duration_s": 215.48, "std_exp_cnt": 0, "rand_exp_cnt": 143, "ips_long_view_rate": 0.3454, "unbiased_play_s": 23.16, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 29.8953, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 112, "author_id": 7494956, "primary_tag": "28", "upload_type": "网页端上传", "duration_bucket": "极短视频(10秒内)", "video_duration_s": 7.1, "std_exp_cnt": 1, "rand_exp_cnt": 165, "ips_long_view_rate": 0.3706, "unbiased_play_s": 6.07, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 29.7656, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 3073, "author_id": 3967151, "primary_tag": "28", "upload_type": "网页端上传", "duration_bucket": "短视频(10至20秒)", "video_duration_s": 14.42, "std_exp_cnt": 0, "rand_exp_cnt": 120, "ips_long_view_rate": 0.2989, "unbiased_play_s": 9.59, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 28.6845, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 6807, "author_id": 2941872, "primary_tag": "39", "upload_type": "长视频导入", "duration_bucket": "长视频(120秒以上)", "video_duration_s": 224.97, "std_exp_cnt": 1, "rand_exp_cnt": 151, "ips_long_view_rate": 0.3407, "unbiased_play_s": 18.03, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 28.5962, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 1263, "author_id": 8206668, "primary_tag": "29", "upload_type": "影集模板创作", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 84.5, "std_exp_cnt": 0, "rand_exp_cnt": 168, "ips_long_view_rate": 0.3025, "unbiased_play_s": 18.11, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 27.719, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 1951, "author_id": 7250415, "primary_tag": "39", "upload_type": "长视频导入", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 67.38, "std_exp_cnt": 0, "rand_exp_cnt": 89, "ips_long_view_rate": 0.2712, "unbiased_play_s": 14.99, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 27.6665, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 692, "author_id": 2116317, "primary_tag": "35", "upload_type": "长视频导入", "duration_bucket": "中短叙事(35至60秒)", "video_duration_s": 37.1, "std_exp_cnt": 4, "rand_exp_cnt": 179, "ips_long_view_rate": 0.2902, "unbiased_play_s": 13.6, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 27.5872, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 3494, "author_id": 5275352, "primary_tag": "28", "upload_type": "短视频导入", "duration_bucket": "短视频(10至20秒)", "video_duration_s": 13.25, "std_exp_cnt": 0, "rand_exp_cnt": 128, "ips_long_view_rate": 0.2888, "unbiased_play_s": 8.5, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 26.8405, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 4801, "author_id": 6162827, "primary_tag": "unknown", "upload_type": "影集模板创作", "duration_bucket": "短视频(10至20秒)", "video_duration_s": 17.12, "std_exp_cnt": 0, "rand_exp_cnt": 58, "ips_long_view_rate": 0.2331, "unbiased_play_s": 11.04, "unbiased_hate_rate": 0.0002, "multi_obj_utility_score": 26.5292, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 2846, "author_id": 7165988, "primary_tag": "39", "upload_type": "长视频导入", "duration_bucket": "长视频(120秒以上)", "video_duration_s": 140.92, "std_exp_cnt": 3, "rand_exp_cnt": 135, "ips_long_view_rate": 0.2817, "unbiased_play_s": 26.37, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 25.8551, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 4742, "author_id": 7053643, "primary_tag": "39", "upload_type": "网页端上传", "duration_bucket": "长视频(120秒以上)", "video_duration_s": 308.13, "std_exp_cnt": 4, "rand_exp_cnt": 159, "ips_long_view_rate": 0.2832, "unbiased_play_s": 32.56, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 25.4082, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 3390, "author_id": 4872623, "primary_tag": "9", "upload_type": "影集模板创作", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 76.6, "std_exp_cnt": 2, "rand_exp_cnt": 160, "ips_long_view_rate": 0.1933, "unbiased_play_s": 15.49, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 25.2881, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 1275, "author_id": 164490, "primary_tag": "9", "upload_type": "影集模板创作", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 65.08, "std_exp_cnt": 0, "rand_exp_cnt": 174, "ips_long_view_rate": 0.2546, "unbiased_play_s": 13.71, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 25.239, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 4175, "author_id": 4066505, "primary_tag": "39", "upload_type": "长视频导入", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 87.57, "std_exp_cnt": 0, "rand_exp_cnt": 71, "ips_long_view_rate": 0.2945, "unbiased_play_s": 17.06, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 25.0492, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 1787, "author_id": 3751819, "primary_tag": "9", "upload_type": "网页端上传", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 71.33, "std_exp_cnt": 0, "rand_exp_cnt": 170, "ips_long_view_rate": 0.2659, "unbiased_play_s": 14.65, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 24.3832, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 2896, "author_id": 7167387, "primary_tag": "39", "upload_type": "长视频导入", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 81.4, "std_exp_cnt": 0, "rand_exp_cnt": 159, "ips_long_view_rate": 0.2713, "unbiased_play_s": 16.0, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 24.3135, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 3130, "author_id": 6554739, "primary_tag": "28", "upload_type": "网页端上传", "duration_bucket": "中短视频(20至35秒)", "video_duration_s": 32.2, "std_exp_cnt": 0, "rand_exp_cnt": 168, "ips_long_view_rate": 0.2351, "unbiased_play_s": 13.35, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 24.264, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 6686, "author_id": 7618001, "primary_tag": "39", "upload_type": "长视频导入", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 93.1, "std_exp_cnt": 1, "rand_exp_cnt": 161, "ips_long_view_rate": 0.2448, "unbiased_play_s": 13.9, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 23.9414, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 7161, "author_id": 7768275, "primary_tag": "39", "upload_type": "网页端上传", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 108.76, "std_exp_cnt": 0, "rand_exp_cnt": 153, "ips_long_view_rate": 0.2813, "unbiased_play_s": 18.85, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 23.7054, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 2443, "author_id": 645353, "primary_tag": "39", "upload_type": "网页端上传", "duration_bucket": "长视频(120秒以上)", "video_duration_s": 181.75, "std_exp_cnt": 1, "rand_exp_cnt": 36, "ips_long_view_rate": 0.2359, "unbiased_play_s": 13.04, "unbiased_hate_rate": 0.0002, "multi_obj_utility_score": 23.6736, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 4255, "author_id": 4080814, "primary_tag": "unknown", "upload_type": "短视频导入", "duration_bucket": "短视频(10至20秒)", "video_duration_s": 12.57, "std_exp_cnt": 0, "rand_exp_cnt": 173, "ips_long_view_rate": 0.256, "unbiased_play_s": 9.08, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 23.0272, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 2857, "author_id": 6420283, "primary_tag": "12", "upload_type": "短视频导入", "duration_bucket": "短视频(10至20秒)", "video_duration_s": 11.77, "std_exp_cnt": 0, "rand_exp_cnt": 130, "ips_long_view_rate": 0.2632, "unbiased_play_s": 6.61, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 22.9927, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 6776, "author_id": 7136595, "primary_tag": "39", "upload_type": "网页端上传", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 67.0, "std_exp_cnt": 0, "rand_exp_cnt": 140, "ips_long_view_rate": 0.2457, "unbiased_play_s": 16.32, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 22.9266, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 2022, "author_id": 8285649, "primary_tag": "15", "upload_type": "网页端上传", "duration_bucket": "长视频(120秒以上)", "video_duration_s": 129.6, "std_exp_cnt": 0, "rand_exp_cnt": 163, "ips_long_view_rate": 0.213, "unbiased_play_s": 13.42, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 22.6531, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 5465, "author_id": 7687424, "primary_tag": "39", "upload_type": "长视频导入", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 88.28, "std_exp_cnt": 0, "rand_exp_cnt": 169, "ips_long_view_rate": 0.2171, "unbiased_play_s": 15.44, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 22.5921, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 6293, "author_id": 7815099, "primary_tag": "39", "upload_type": "长视频导入", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 76.75, "std_exp_cnt": 0, "rand_exp_cnt": 176, "ips_long_view_rate": 0.1928, "unbiased_play_s": 16.49, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 22.5214, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 1980, "author_id": 1296459, "primary_tag": "39", "upload_type": "影集模板创作", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 79.12, "std_exp_cnt": 0, "rand_exp_cnt": 147, "ips_long_view_rate": 0.2538, "unbiased_play_s": 16.31, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 22.5095, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 3569, "author_id": 3384539, "primary_tag": "39", "upload_type": "长视频导入", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 78.4, "std_exp_cnt": 0, "rand_exp_cnt": 152, "ips_long_view_rate": 0.2275, "unbiased_play_s": 15.45, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 22.2468, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 4615, "author_id": 7295845, "primary_tag": "25", "upload_type": "网页端上传", "duration_bucket": "短视频(10至20秒)", "video_duration_s": 11.56, "std_exp_cnt": 0, "rand_exp_cnt": 145, "ips_long_view_rate": 0.2378, "unbiased_play_s": 6.03, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 22.2193, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 4759, "author_id": 7494956, "primary_tag": "28", "upload_type": "网页端上传", "duration_bucket": "短视频(10至20秒)", "video_duration_s": 13.7, "std_exp_cnt": 0, "rand_exp_cnt": 184, "ips_long_view_rate": 0.226, "unbiased_play_s": 8.37, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 22.2113, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 4714, "author_id": 449178, "primary_tag": "4", "upload_type": "长视频导入", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 86.33, "std_exp_cnt": 0, "rand_exp_cnt": 131, "ips_long_view_rate": 0.2472, "unbiased_play_s": 15.92, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 22.1914, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 6128, "author_id": 2667665, "primary_tag": "39", "upload_type": "网页端上传", "duration_bucket": "长视频(120秒以上)", "video_duration_s": 163.36, "std_exp_cnt": 2, "rand_exp_cnt": 154, "ips_long_view_rate": 0.2491, "unbiased_play_s": 14.89, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 22.1584, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 6814, "author_id": 3984032, "primary_tag": "28", "upload_type": "网页端上传", "duration_bucket": "极短视频(10秒内)", "video_duration_s": 6.52, "std_exp_cnt": 0, "rand_exp_cnt": 164, "ips_long_view_rate": 0.275, "unbiased_play_s": 5.46, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 22.0919, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 1774, "author_id": 6501463, "primary_tag": "11", "upload_type": "短视频导入", "duration_bucket": "短视频(10至20秒)", "video_duration_s": 10.27, "std_exp_cnt": 0, "rand_exp_cnt": 149, "ips_long_view_rate": 0.2444, "unbiased_play_s": 8.25, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 22.0376, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 652, "author_id": 6714077, "primary_tag": "8", "upload_type": "短视频导入", "duration_bucket": "极短视频(10秒内)", "video_duration_s": 9.1, "std_exp_cnt": 1, "rand_exp_cnt": 167, "ips_long_view_rate": 0.2591, "unbiased_play_s": 5.27, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 21.9434, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 6950, "author_id": 8304474, "primary_tag": "39", "upload_type": "网页端上传", "duration_bucket": "长视频(120秒以上)", "video_duration_s": 162.4, "std_exp_cnt": 1, "rand_exp_cnt": 167, "ips_long_view_rate": 0.163, "unbiased_play_s": 17.35, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 21.9152, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 2035, "author_id": 2194713, "primary_tag": "29", "upload_type": "长视频导入", "duration_bucket": "中短视频(20至35秒)", "video_duration_s": 34.71, "std_exp_cnt": 0, "rand_exp_cnt": 154, "ips_long_view_rate": 0.2308, "unbiased_play_s": 11.63, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 21.9145, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 6915, "author_id": 5835324, "primary_tag": "39", "upload_type": "网页端上传", "duration_bucket": "长视频(120秒以上)", "video_duration_s": 127.17, "std_exp_cnt": 0, "rand_exp_cnt": 160, "ips_long_view_rate": 0.205, "unbiased_play_s": 17.83, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 21.9058, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 5779, "author_id": 4653860, "primary_tag": "39", "upload_type": "短视频导入", "duration_bucket": "短视频(10至20秒)", "video_duration_s": 19.13, "std_exp_cnt": 4, "rand_exp_cnt": 174, "ips_long_view_rate": 0.2275, "unbiased_play_s": 8.49, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 21.8967, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 2292, "author_id": 2350926, "primary_tag": "39", "upload_type": "影集模板创作", "duration_bucket": "长视频(120秒以上)", "video_duration_s": 331.43, "std_exp_cnt": 1, "rand_exp_cnt": 140, "ips_long_view_rate": 0.2257, "unbiased_play_s": 15.44, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 21.8266, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 6579, "author_id": 8218654, "primary_tag": "9", "upload_type": "影集模板创作", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 78.63, "std_exp_cnt": 0, "rand_exp_cnt": 163, "ips_long_view_rate": 0.2015, "unbiased_play_s": 13.61, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 21.5837, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 6992, "author_id": 7458133, "primary_tag": "39", "upload_type": "网页端上传", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 74.12, "std_exp_cnt": 0, "rand_exp_cnt": 161, "ips_long_view_rate": 0.2097, "unbiased_play_s": 14.85, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 21.5145, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 4346, "author_id": 7709306, "primary_tag": "39", "upload_type": "网页端上传", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 60.8, "std_exp_cnt": 0, "rand_exp_cnt": 139, "ips_long_view_rate": 0.2339, "unbiased_play_s": 14.96, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 21.5033, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 5624, "author_id": 7561993, "primary_tag": "39", "upload_type": "网页端上传", "duration_bucket": "长视频(120秒以上)", "video_duration_s": 124.1, "std_exp_cnt": 0, "rand_exp_cnt": 168, "ips_long_view_rate": 0.1902, "unbiased_play_s": 16.72, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 21.3426, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 4957, "author_id": 5690475, "primary_tag": "28", "upload_type": "网页端上传", "duration_bucket": "极短视频(10秒内)", "video_duration_s": 9.27, "std_exp_cnt": 0, "rand_exp_cnt": 158, "ips_long_view_rate": 0.2253, "unbiased_play_s": 5.82, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 21.3332, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 128, "author_id": 5623243, "primary_tag": "17", "upload_type": "长视频导入", "duration_bucket": "中短视频(20至35秒)", "video_duration_s": 24.84, "std_exp_cnt": 3, "rand_exp_cnt": 134, "ips_long_view_rate": 0.2281, "unbiased_play_s": 10.26, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 21.3124, "supply_tier": "低展示高完播潜力视频"}, {"video_id": 5965, "author_id": 7086438, "primary_tag": "39", "upload_type": "长视频导入", "duration_bucket": "中长视频(60至120秒)", "video_duration_s": 88.84, "std_exp_cnt": 4, "rand_exp_cnt": 138, "ips_long_view_rate": 0.1814, "unbiased_play_s": 16.45, "unbiased_hate_rate": 0.0001, "multi_obj_utility_score": 21.0404, "supply_tier": "低展示高完播潜力视频"}], "creators": [{"author_tier": "前50名头部作者", "author_cnt": 50, "video_cnt": 65, "std_exposures": 36079.0, "rand_exposures": 9374.0, "rand_lv_sum": 1799.0, "rand_hate_sum": 14.0, "std_share_pct": 16.14, "rand_share_pct": 0.8, "unbiased_lv_pct": 19.19, "unbiased_hate_per_10000": 14.93, "std_gini": 0.791, "rand_gini": 0.1794}, {"author_tier": "51至200名中型作者", "author_cnt": 150, "video_cnt": 191, "std_exposures": 47918.0, "rand_exposures": 29413.0, "rand_lv_sum": 4700.0, "rand_hate_sum": 29.0, "std_share_pct": 21.44, "rand_share_pct": 2.5, "unbiased_lv_pct": 15.98, "unbiased_hate_per_10000": 9.86, "std_gini": 0.791, "rand_gini": 0.1794}, {"author_tier": "201至1000名成长作者", "author_cnt": 800, "video_cnt": 1058, "std_exposures": 87229.0, "rand_exposures": 165461.0, "rand_lv_sum": 19824.0, "rand_hate_sum": 152.0, "std_share_pct": 39.03, "rand_share_pct": 14.05, "unbiased_lv_pct": 11.98, "unbiased_hate_per_10000": 9.19, "std_gini": 0.791, "rand_gini": 0.1794}, {"author_tier": "1000名以后其余作者", "author_cnt": 5510, "video_cnt": 6269, "std_exposures": 52287.0, "rand_exposures": 973777.0, "rand_lv_sum": 74219.0, "rand_hate_sum": 1139.0, "std_share_pct": 23.39, "rand_share_pct": 82.66, "unbiased_lv_pct": 7.62, "unbiased_hate_per_10000": 11.7, "std_gini": 0.791, "rand_gini": 0.1794}], "rerank": [{"policy_name": "随机未排序基线", "sample_n": 1178025, "click_rate_pct": 17.73, "long_view_rate_pct": 8.53, "hate_per_10000": 11.32, "avg_play_s": 6.93, "lv_lift_vs_rand_pp": 0.0}, {"policy_name": "仅按历史热门度", "sample_n": 235605, "click_rate_pct": 24.02, "long_view_rate_pct": 13.11, "hate_per_10000": 9.42, "avg_play_s": 9.36, "lv_lift_vs_rand_pp": 4.58}, {"policy_name": "纯点击目标排序", "sample_n": 235605, "click_rate_pct": 30.2, "long_view_rate_pct": 16.14, "hate_per_10000": 18.72, "avg_play_s": 11.26, "lv_lift_vs_rand_pp": 7.61}, {"policy_name": "偏重点击多目标", "sample_n": 235605, "click_rate_pct": 30.34, "long_view_rate_pct": 16.61, "hate_per_10000": 17.78, "avg_play_s": 11.66, "lv_lift_vs_rand_pp": 8.08}, {"policy_name": "均衡多目标排序", "sample_n": 235605, "click_rate_pct": 30.23, "long_view_rate_pct": 16.73, "hate_per_10000": 16.43, "avg_play_s": 11.87, "lv_lift_vs_rand_pp": 8.2}, {"policy_name": "偏重长播净体验", "sample_n": 235605, "click_rate_pct": 29.94, "long_view_rate_pct": 16.63, "hate_per_10000": 15.87, "avg_play_s": 11.94, "lv_lift_vs_rand_pp": 8.1}, {"policy_name": "纯长播目标排序", "sample_n": 235605, "click_rate_pct": 29.6, "long_view_rate_pct": 16.78, "hate_per_10000": 17.15, "avg_play_s": 11.48, "lv_lift_vs_rand_pp": 8.25}], "impact": [{"scenario": "保守情景", "lever_name": "潜力低曝光内容加推", "monthly_quality_views_add": 204.0, "annual_quality_views_add": 2442.0, "monthly_watch_hours_add": 2.7, "annual_watch_hours_add": 32.5, "annual_hate_reduced": 4.0}, {"scenario": "保守情景", "lever_name": "商业广告频控与定向", "monthly_quality_views_add": 77.0, "annual_quality_views_add": 925.0, "monthly_watch_hours_add": 1.4, "annual_watch_hours_add": 17.1, "annual_hate_reduced": 56.0}, {"scenario": "保守情景", "lever_name": "中低活人群长播排序", "monthly_quality_views_add": 339.0, "annual_quality_views_add": 4064.0, "monthly_watch_hours_add": 7.5, "annual_watch_hours_add": 90.3, "annual_hate_reduced": 33.0}, {"scenario": "基准情景", "lever_name": "潜力低曝光内容加推", "monthly_quality_views_add": 407.0, "annual_quality_views_add": 4885.0, "monthly_watch_hours_add": 5.4, "annual_watch_hours_add": 65.0, "annual_hate_reduced": 15.0}, {"scenario": "基准情景", "lever_name": "商业广告频控与定向", "monthly_quality_views_add": 257.0, "annual_quality_views_add": 3084.0, "monthly_watch_hours_add": 4.8, "annual_watch_hours_add": 57.1, "annual_hate_reduced": 93.0}, {"scenario": "基准情景", "lever_name": "中低活人群长播排序", "monthly_quality_views_add": 677.0, "annual_quality_views_add": 8128.0, "monthly_watch_hours_add": 15.1, "annual_watch_hours_add": 180.6, "annual_hate_reduced": 65.0}, {"scenario": "乐观情景", "lever_name": "潜力低曝光内容加推", "monthly_quality_views_add": 611.0, "annual_quality_views_add": 7327.0, "monthly_watch_hours_add": 8.1, "annual_watch_hours_add": 97.4, "annual_hate_reduced": 35.0}, {"scenario": "乐观情景", "lever_name": "商业广告频控与定向", "monthly_quality_views_add": 540.0, "annual_quality_views_add": 6476.0, "monthly_watch_hours_add": 10.0, "annual_watch_hours_add": 119.9, "annual_hate_reduced": 130.0}, {"scenario": "乐观情景", "lever_name": "中低活人群长播排序", "monthly_quality_views_add": 1016.0, "annual_quality_views_add": 12191.0, "monthly_watch_hours_add": 22.6, "annual_watch_hours_add": 270.9, "annual_hate_reduced": 98.0}], "funnel": [{"stage_order": 1, "stage_name": "展示曝光", "std_count": 223513, "rand_count": 1178025, "std_rate_pct": 100.0, "rand_rate_pct": 100.0, "lift_multiplier": 1.0}, {"stage_order": 2, "stage_name": "有效观看(>=2秒)", "std_count": 169982, "rand_count": 615638, "std_rate_pct": 76.05, "rand_rate_pct": 52.26, "lift_multiplier": 1.46}, {"stage_order": 3, "stage_name": "点击播放", "std_count": 111332, "rand_count": 208847, "std_rate_pct": 49.81, "rand_rate_pct": 17.729, "lift_multiplier": 2.81}, {"stage_order": 4, "stage_name": "长播完播", "std_count": 78592, "rand_count": 100542, "std_rate_pct": 35.162, "rand_rate_pct": 8.535, "lift_multiplier": 4.12}, {"stage_order": 5, "stage_name": "完整播完一遍", "std_count": 34433, "rand_count": 38051, "std_rate_pct": 15.405, "rand_rate_pct": 3.23, "lift_multiplier": 4.77}, {"stage_order": 6, "stage_name": "积极互动(赞评转关)", "std_count": 5353, "rand_count": 6590, "std_rate_pct": 2.395, "rand_rate_pct": 0.559, "lift_multiplier": 4.28}, {"stage_order": 7, "stage_name": "进主页或关注", "std_count": 4998, "rand_count": 6852, "std_rate_pct": 2.236, "rand_rate_pct": 0.582, "lift_multiplier": 3.84}, {"stage_order": 8, "stage_name": "新增关注作者", "std_count": 311, "rand_count": 308, "std_rate_pct": 0.1391, "rand_rate_pct": 0.0261, "lift_multiplier": 5.32}], "dur_bias": [{"duration_bucket": "图文或未知", "short_label": "图文或未知", "rand_exposures": 36632, "rand_lvr_pct": 1.99, "avg_play_s": 3.19, "avg_watch_ratio_pct": 0.0, "full_complete_pct": 0.0, "repeat_watch_120_pct": 0.0}, {"duration_bucket": "10秒内", "short_label": "10秒内", "rand_exposures": 41951, "rand_lvr_pct": 13.28, "avg_play_s": 4.06, "avg_watch_ratio_pct": 47.29, "full_complete_pct": 11.97, "repeat_watch_120_pct": 6.96}, {"duration_bucket": "10-20秒", "short_label": "10-20秒", "rand_exposures": 145650, "rand_lvr_pct": 9.05, "avg_play_s": 4.8, "avg_watch_ratio_pct": 32.42, "full_complete_pct": 8.48, "repeat_watch_120_pct": 3.66}, {"duration_bucket": "20-35秒", "short_label": "20-35秒", "rand_exposures": 119704, "rand_lvr_pct": 8.6, "avg_play_s": 5.59, "avg_watch_ratio_pct": 20.65, "full_complete_pct": 5.35, "repeat_watch_120_pct": 1.78}, {"duration_bucket": "35-60秒", "short_label": "35-60秒", "rand_exposures": 132894, "rand_lvr_pct": 9.2, "avg_play_s": 6.55, "avg_watch_ratio_pct": 14.24, "full_complete_pct": 3.52, "repeat_watch_120_pct": 0.8}, {"duration_bucket": "60-120秒", "short_label": "60-120秒", "rand_exposures": 329556, "rand_lvr_pct": 9.22, "avg_play_s": 7.87, "avg_watch_ratio_pct": 9.37, "full_complete_pct": 2.11, "repeat_watch_120_pct": 0.26}, {"duration_bucket": "120秒以上", "short_label": "120秒以上", "rand_exposures": 371638, "rand_lvr_pct": 7.58, "avg_play_s": 8.2, "avg_watch_ratio_pct": 4.35, "full_complete_pct": 0.71, "repeat_watch_120_pct": 0.06}], "ope": [{"stage_order": 1, "eval_stage": "纯随机无偏基准(真实表现)", "ctr_pct": 18.38, "long_view_pct": 9.05, "lvr_delta_pp": 9.05, "covered_videos": 5766}, {"stage_order": 2, "eval_stage": "逆倾向纠偏(剔除热门集中偏差)", "ctr_pct": 43.78, "long_view_pct": 29.71, "lvr_delta_pp": 20.66, "covered_videos": 5766}, {"stage_order": 3, "eval_stage": "常规推荐表观均值(含热门倾斜)", "ctr_pct": 49.83, "long_view_pct": 35.19, "lvr_delta_pp": 5.48, "covered_videos": 5766}], "orient": [{"orientation_cn": "竖屏(9:16)", "short_label": "竖屏(9:16)", "rand_exposures": 881577, "video_cnt": 5611, "share_pct": 74.84, "rand_click_pct": 18.1, "rand_lvr_pct": 8.76, "rand_hate_per_10000": 11.69}, {"orientation_cn": "横屏(16:9)", "short_label": "横屏(16:9)", "rand_exposures": 279766, "video_cnt": 1814, "share_pct": 23.75, "rand_click_pct": 16.92, "rand_lvr_pct": 8.03, "rand_hate_per_10000": 10.33}, {"orientation_cn": "方屏或未知", "short_label": "方屏或未知", "rand_exposures": 16682, "video_cnt": 112, "share_pct": 1.42, "rand_click_pct": 11.86, "rand_lvr_pct": 5.3, "rand_hate_per_10000": 8.39}], "bubble": [{"section": "标签多样性指数", "group_label": "常规推荐流", "stream_or_tier": "人均标签种类/多样性指数", "sample_cnt": 8322, "share_or_tags": 9.03, "metric_primary": 2.782, "metric_secondary": 56.69, "hate_per_10000": 8.23}, {"section": "标签多样性指数", "group_label": "纯随机对照流", "stream_or_tier": "人均标签种类/多样性指数", "sample_cnt": 8322, "share_or_tags": 15.83, "metric_primary": 3.484, "metric_secondary": 50.75, "hate_per_10000": 11.32}, {"section": "新标签探索表现", "group_label": "常规推荐流", "stream_or_tier": "熟悉主标签(前期曾看)", "sample_cnt": 170166, "share_or_tags": 76.13, "metric_primary": 35.23, "metric_secondary": 50.06, "hate_per_10000": 6.58}, {"section": "新标签探索表现", "group_label": "常规推荐流", "stream_or_tier": "陌生新标签(前期未见)", "sample_cnt": 53347, "share_or_tags": 23.87, "metric_primary": 34.93, "metric_secondary": 49.02, "hate_per_10000": 13.5}, {"section": "新标签探索表现", "group_label": "纯随机对照流", "stream_or_tier": "熟悉主标签(前期曾看)", "sample_cnt": 647223, "share_or_tags": 54.94, "metric_primary": 9.8, "metric_secondary": 20.02, "hate_per_10000": 11.19}, {"section": "新标签探索表现", "group_label": "纯随机对照流", "stream_or_tier": "陌生新标签(前期未见)", "sample_cnt": 530802, "share_or_tags": 45.06, "metric_primary": 6.99, "metric_secondary": 14.93, "hate_per_10000": 11.49}, {"section": "多样性留存回报", "group_label": "前期覆盖标签三分位", "stream_or_tier": "窄兴趣(低多样性)", "sample_cnt": 7843, "share_or_tags": 8.39, "metric_primary": 3.29, "metric_secondary": 40.21, "hate_per_10000": 0.0}, {"section": "多样性留存回报", "group_label": "前期覆盖标签三分位", "stream_or_tier": "均衡兴趣(中多样性)", "sample_cnt": 6356, "share_or_tags": 13.87, "metric_primary": 4.1, "metric_secondary": 36.96, "hate_per_10000": 0.0}, {"section": "多样性留存回报", "group_label": "前期覆盖标签三分位", "stream_or_tier": "宽兴趣(高多样性)", "sample_cnt": 5963, "share_or_tags": 20.57, "metric_primary": 4.51, "metric_secondary": 31.36, "hate_per_10000": 0.0}], "comment_stay": [{"tier_order": 1, "stay_tier": "未看评论区(0秒)", "exposures": 212367, "share_pct": 95.013, "lvr_pct": 32.57, "like_pct": 1.7, "follow_pct": 0.119, "hate_per_10000": 8.05}, {"tier_order": 2, "stay_tier": "浅扫评论区(1-5秒)", "exposures": 4486, "share_pct": 2.007, "lvr_pct": 75.17, "like_pct": 7.69, "follow_pct": 0.468, "hate_per_10000": 17.83}, {"tier_order": 3, "stay_tier": "细读评论区(5-20秒)", "exposures": 5328, "share_pct": 2.384, "lvr_pct": 89.83, "like_pct": 8.07, "follow_pct": 0.526, "hate_per_10000": 9.38}, {"tier_order": 4, "stay_tier": "深逛评论区(>=20秒)", "exposures": 1332, "share_pct": 0.596, "lvr_pct": 94.67, "like_pct": 7.58, "follow_pct": 0.751, "hate_per_10000": 0.0}], "upload_type": [{"rank_order": 1, "upload_type": "长视频导入", "rand_exposures": 455163, "rand_ctr_pct": 18.34, "rand_lvr_pct": 8.65, "click_dropoff_pct": 52.84}, {"rank_order": 2, "upload_type": "网页端上传", "rand_exposures": 376064, "rand_ctr_pct": 18.2, "rand_lvr_pct": 8.77, "click_dropoff_pct": 51.84}, {"rank_order": 3, "upload_type": "短视频导入", "rand_exposures": 142723, "rand_ctr_pct": 17.6, "rand_lvr_pct": 9.73, "click_dropoff_pct": 45.25}, {"rank_order": 4, "upload_type": "影集模板创作", "rand_exposures": 134946, "rand_ctr_pct": 17.72, "rand_lvr_pct": 8.28, "click_dropoff_pct": 53.33}, {"rank_order": 5, "upload_type": "长图文投稿", "rand_exposures": 21430, "rand_ctr_pct": 7.97, "rand_lvr_pct": 2.14, "click_dropoff_pct": 73.11}, {"rank_order": 6, "upload_type": "未分类来源", "rand_exposures": 12258, "rand_ctr_pct": 16.55, "rand_lvr_pct": 8.37, "click_dropoff_pct": 49.43}], "survival": [{"section_type": "观看时长留存", "group_order": 1, "group_label": "1秒及以上留存", "std_rate_pct": 94.59, "rand_rate_pct": 91.19, "std_share_pct": 15.5, "rand_share_pct": 3.32, "sample_cnt": 1361320}, {"section_type": "观看时长留存", "group_order": 2, "group_label": "2秒及以上留存", "std_rate_pct": 76.4, "rand_rate_pct": 52.79, "std_share_pct": 15.5, "rand_share_pct": 3.32, "sample_cnt": 1361320}, {"section_type": "观看时长留存", "group_order": 3, "group_label": "3秒及以上留存", "std_rate_pct": 66.26, "rand_rate_pct": 37.16, "std_share_pct": 15.5, "rand_share_pct": 3.32, "sample_cnt": 1361320}, {"section_type": "观看时长留存", "group_order": 4, "group_label": "5秒及以上留存", "std_rate_pct": 55.21, "rand_rate_pct": 23.63, "std_share_pct": 15.5, "rand_share_pct": 3.32, "sample_cnt": 1361320}, {"section_type": "观看时长留存", "group_order": 5, "group_label": "10秒及以上留存", "std_rate_pct": 42.47, "rand_rate_pct": 12.89, "std_share_pct": 15.5, "rand_share_pct": 3.32, "sample_cnt": 1361320}, {"section_type": "观看时长留存", "group_order": 6, "group_label": "15秒及以上留存", "std_rate_pct": 35.13, "rand_rate_pct": 9.06, "std_share_pct": 15.5, "rand_share_pct": 3.32, "sample_cnt": 1361320}, {"section_type": "观看时长留存", "group_order": 7, "group_label": "30秒及以上留存", "std_rate_pct": 22.94, "rand_rate_pct": 4.8, "std_share_pct": 15.5, "rand_share_pct": 3.32, "sample_cnt": 1361320}, {"section_type": "观看时长留存", "group_order": 8, "group_label": "60秒及以上留存", "std_rate_pct": 12.28, "rand_rate_pct": 2.18, "std_share_pct": 15.5, "rand_share_pct": 3.32, "sample_cnt": 1361320}, {"section_type": "发布天数衰减", "group_order": 1, "group_label": "当天(0天)", "std_rate_pct": 39.7, "rand_rate_pct": 0.0, "std_share_pct": 12.08, "rand_share_pct": 0.0, "sample_cnt": 127832}, {"section_type": "发布天数衰减", "group_order": 2, "group_label": "1-3天", "std_rate_pct": 38.31, "rand_rate_pct": 0.0, "std_share_pct": 43.4, "rand_share_pct": 0.0, "sample_cnt": 459314}, {"section_type": "发布天数衰减", "group_order": 3, "group_label": "4-7天", "std_rate_pct": 39.1, "rand_rate_pct": 0.0, "std_share_pct": 16.83, "rand_share_pct": 0.0, "sample_cnt": 178108}, {"section_type": "发布天数衰减", "group_order": 4, "group_label": "8-14天", "std_rate_pct": 36.99, "rand_rate_pct": 8.39, "std_share_pct": 11.12, "rand_share_pct": 9.43, "sample_cnt": 228761}, {"section_type": "发布天数衰减", "group_order": 5, "group_label": "15-21天", "std_rate_pct": 35.12, "rand_rate_pct": 8.04, "std_share_pct": 8.11, "rand_share_pct": 28.8, "sample_cnt": 425072}, {"section_type": "发布天数衰减", "group_order": 6, "group_label": "22天+", "std_rate_pct": 34.46, "rand_rate_pct": 8.79, "std_share_pct": 8.47, "rand_share_pct": 61.77, "sample_cnt": 817327}], "fatigue": [{"section_type": "单次连续观看位置", "group_order": 1, "group_label": "第1条", "exposures": 199592, "ctr_pct": 46.17, "long_view_pct": 32.89, "secondary_metric": 7.62}, {"section_type": "单次连续观看位置", "group_order": 2, "group_label": "第2条", "exposures": 50706, "ctr_pct": 41.19, "long_view_pct": 28.49, "secondary_metric": 8.28}, {"section_type": "单次连续观看位置", "group_order": 3, "group_label": "第3-4条", "exposures": 27817, "ctr_pct": 41.28, "long_view_pct": 28.04, "secondary_metric": 8.27}, {"section_type": "单次连续观看位置", "group_order": 4, "group_label": "第5-8条", "exposures": 12032, "ctr_pct": 41.32, "long_view_pct": 28.15, "secondary_metric": 6.65}, {"section_type": "单次连续观看位置", "group_order": 5, "group_label": "第9-15条", "exposures": 3926, "ctr_pct": 39.07, "long_view_pct": 26.36, "secondary_metric": 10.19}, {"section_type": "单次连续观看位置", "group_order": 6, "group_label": "第16条及以上", "exposures": 1424, "ctr_pct": 33.15, "long_view_pct": 20.29, "secondary_metric": 7.02}, {"section_type": "用户注册时长分组", "group_order": 1, "group_label": "15-30天", "exposures": 1995, "ctr_pct": 52.03, "long_view_pct": 36.94, "secondary_metric": 0.251}, {"section_type": "用户注册时长分组", "group_order": 2, "group_label": "31-60天", "exposures": 3925, "ctr_pct": 53.91, "long_view_pct": 39.59, "secondary_metric": 0.28}, {"section_type": "用户注册时长分组", "group_order": 3, "group_label": "61-90天", "exposures": 3560, "ctr_pct": 55.96, "long_view_pct": 41.21, "secondary_metric": 0.337}, {"section_type": "用户注册时长分组", "group_order": 4, "group_label": "91-180天", "exposures": 9036, "ctr_pct": 53.12, "long_view_pct": 38.26, "secondary_metric": 0.321}, {"section_type": "用户注册时长分组", "group_order": 5, "group_label": "181-365天", "exposures": 17587, "ctr_pct": 53.78, "long_view_pct": 38.24, "secondary_metric": 0.21}, {"section_type": "用户注册时长分组", "group_order": 6, "group_label": "366-730天", "exposures": 30714, "ctr_pct": 53.05, "long_view_pct": 37.6, "secondary_metric": 0.153}, {"section_type": "用户注册时长分组", "group_order": 7, "group_label": "730+天", "exposures": 156685, "ctr_pct": 48.27, "long_view_pct": 33.89, "secondary_metric": 0.108}], "deciles": [{"exposure_decile": "第1档", "video_cnt": 759, "total_std_exp": 0, "total_rand_exp": 119332, "avg_ips_lv_pct": 6.76, "avg_utility_score": 7.4, "std_exp_share_pct": 0.0, "cum_std_share_pct": 0.0}, {"exposure_decile": "第2档", "video_cnt": 758, "total_std_exp": 0, "total_rand_exp": 118278, "avg_ips_lv_pct": 7.03, "avg_utility_score": 7.54, "std_exp_share_pct": 0.0, "cum_std_share_pct": 0.0}, {"exposure_decile": "第3档", "video_cnt": 758, "total_std_exp": 522, "total_rand_exp": 104987, "avg_ips_lv_pct": 6.86, "avg_utility_score": 7.34, "std_exp_share_pct": 0.23, "cum_std_share_pct": 0.23}, {"exposure_decile": "第4档", "video_cnt": 758, "total_std_exp": 1234, "total_rand_exp": 118919, "avg_ips_lv_pct": 7.01, "avg_utility_score": 7.52, "std_exp_share_pct": 0.55, "cum_std_share_pct": 0.78}, {"exposure_decile": "第5档", "video_cnt": 759, "total_std_exp": 2478, "total_rand_exp": 119000, "avg_ips_lv_pct": 7.08, "avg_utility_score": 7.55, "std_exp_share_pct": 1.11, "cum_std_share_pct": 1.89}, {"exposure_decile": "第6档", "video_cnt": 758, "total_std_exp": 4704, "total_rand_exp": 119855, "avg_ips_lv_pct": 7.97, "avg_utility_score": 8.44, "std_exp_share_pct": 2.1, "cum_std_share_pct": 3.99}, {"exposure_decile": "第7档", "video_cnt": 758, "total_std_exp": 8646, "total_rand_exp": 120847, "avg_ips_lv_pct": 8.28, "avg_utility_score": 8.75, "std_exp_share_pct": 3.87, "cum_std_share_pct": 7.86}, {"exposure_decile": "第8档", "video_cnt": 758, "total_std_exp": 17231, "total_rand_exp": 119374, "avg_ips_lv_pct": 9.57, "avg_utility_score": 9.79, "std_exp_share_pct": 7.71, "cum_std_share_pct": 15.57}, {"exposure_decile": "第9档", "video_cnt": 758, "total_std_exp": 37744, "total_rand_exp": 120434, "avg_ips_lv_pct": 11.18, "avg_utility_score": 11.32, "std_exp_share_pct": 16.89, "cum_std_share_pct": 32.46}, {"exposure_decile": "第10档", "video_cnt": 759, "total_std_exp": 150954, "total_rand_exp": 116999, "avg_ips_lv_pct": 14.28, "avg_utility_score": 14.02, "std_exp_share_pct": 67.54, "cum_std_share_pct": 100.0}], "charts": [{"idx": "图 01", "title": "每日展示规模与长播率对比趋势", "src": "../assets/fig01_daily_ecosystem_trends.png"}, {"idx": "图 02", "title": "全天24小时展示量与停留时长分布", "src": "../assets/fig02_hourly_viewing_rhythm.png"}, {"idx": "图 03", "title": "各分发入口流量占比差异分析", "src": "../assets/fig03_tab_scenario_confounding.png"}, {"idx": "图 04", "title": "主推荐页同入口对照与活跃度增益", "src": "../assets/fig04_tab1_exposure_bias_ab.png"}, {"idx": "图 05", "title": "视频时长完播对比与商业广告反感率", "src": "../assets/fig05_duration_sweetspot_and_ad.png"}, {"idx": "图 06", "title": "曝光十分位流量集中度与潜力视频筛选", "src": "../assets/fig06_exposure_concentration_and_gems.png"}, {"idx": "图 07", "title": "不足两秒离开率与跨期回访留存表现", "src": "../assets/fig07_negative_feedback_and_retention.png"}, {"idx": "图 08", "title": "创作者流量集中度与长播影响因素", "src": "../assets/fig08_creator_ecology_and_drivers.png"}, {"idx": "图 09", "title": "防泄漏时间切分模型准确率验证", "src": "../assets/fig09_timesplit_model_validation.png"}, {"idx": "图 10", "title": "多目标重排权重方案效果权衡", "src": "../assets/fig10_multitask_rerank_tradeoff.png"}, {"idx": "图 11", "title": "三项运营措施不同情景年化增量测算", "src": "../assets/fig11_traffic_reallocation_impact.png"}, {"idx": "图 12", "title": "短视频互动转化漏斗与时长完成比差异", "src": "../assets/fig12_engagement_funnel_and_duration_bias.png"}, {"idx": "图 13", "title": "去偏效果拆解与不同画幅规格表现", "src": "../assets/fig13_ope_decomposition_and_orientation.png"}, {"idx": "图 14", "title": "新标签探索与兴趣多样性跨期留存", "src": "../assets/fig14_filter_bubble_and_diversity_retention.png"}, {"idx": "图 15", "title": "评论区停留深度与上传方式离开率对比", "src": "../assets/fig15_comment_stay_and_upload_clickbait.png"}, {"idx": "图 16", "title": "播放时长留存曲线与发布天数对比", "src": "../assets/fig16_watch_survival_and_freshness_halflife.png"}, {"idx": "图 17", "title": "连续观看位置衰减与用户注册时长变化", "src": "../assets/fig17_session_fatigue_and_tenure_lifecycle.png"}, {"idx": "图 18", "title": "多行为指标相关性与进主页关注转化", "src": "../assets/fig18_multitask_corr_and_profile_funnel.png"}]};
+    // 本地文件与本地 HTTP 预览均读取同一版本的相对资源。
+    const IS_LOCAL_FILE = window.location.protocol === 'file:';
+    const IS_GH_PAGES = !IS_LOCAL_FILE && window.location.hostname.endsWith('.github.io');
+    const pagesOwner = window.location.hostname.split('.')[0];
+    const pagesProject = window.location.pathname.split('/')[1];
+    const pagesRepo = IS_GH_PAGES && /^[a-zA-Z0-9_.-]+$/.test(pagesProject) && !pagesProject.endsWith('.html')
+      ? pagesOwner + '/' + pagesProject : '';
+    const REPO_RAW_BASE = "https://raw.githubusercontent.com/weirenxi/kuairand-short-video-growth-bi/main".replace('weirenxi/kuairand-short-video-growth-bi', pagesRepo || 'weirenxi/kuairand-short-video-growth-bi');
+    const REPO_BLOB_BASE = "https://github.com/weirenxi/kuairand-short-video-growth-bi/blob/main".replace('weirenxi/kuairand-short-video-growth-bi', pagesRepo || 'weirenxi/kuairand-short-video-growth-bi');
+
+    function resolveAssetUrl(relPath) {
+      const clean = relPath.replace(/^(\.\.\/)+/, "");
+      return IS_GH_PAGES ? `${REPO_RAW_BASE}/${clean}` : relPath;
+    }
+
+    function wireDeliveredLinks() {
+      if (IS_GH_PAGES) {
+        document.getElementById("link-pdf").href = `${REPO_RAW_BASE}/assets/executive_summary.pdf`;
+        document.getElementById("link-report").href = `${REPO_BLOB_BASE}/docs/business_report.md`;
+        document.getElementById("link-readme").href = `${REPO_BLOB_BASE}/README.md`;
+      }
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function renderTables() {
+      // 1. 时期总览表
+      const kpiHtml = ["<thead><tr><th>时期分类</th><th>展示次数(次)</th><th>独立用户(人)</th><th>点击率(%)</th><th>长播率(%)</th><th>积极互动率(%)</th><th>反感率(%)</th><th>有效播放(秒)</th></tr></thead><tbody>"];
+      PAYLOAD.kpis.forEach(r => {
+        kpiHtml.push(`<tr><td><strong>${r.log_period}</strong></td><td>${r.exposures.toLocaleString()}次</td><td>${r.unique_users.toLocaleString()}人</td><td>${r.click_rate_pct}%</td><td><strong>${r.long_view_rate_pct}%</strong></td><td>${r.strong_engage_rate_pct}%</td><td>${r.hate_rate_pct}%</td><td>${r.avg_effective_play_s}秒</td></tr>`);
+      });
+      kpiHtml.push("</tbody>");
+      document.getElementById("tbl-kpi").innerHTML = kpiHtml.join("");
+
+      // 2. 创作者梯队表
+      const crHtml = ["<thead><tr><th>作者梯队</th><th>作者数(人)</th><th>常规占比(%)</th><th>随机占比(%)</th><th>随机真实长播(%)</th><th>反感频率(次/万次)</th></tr></thead><tbody>"];
+      PAYLOAD.creators.forEach(r => {
+        crHtml.push(`<tr><td>${r.author_tier}</td><td>${r.author_cnt.toLocaleString()}人</td><td><strong>${r.std_share_pct}%</strong></td><td>${r.rand_share_pct}%</td><td>${r.unbiased_lv_pct}%</td><td>${r.unbiased_hate_per_10000}次/万次</td></tr>`);
+      });
+      crHtml.push("</tbody>");
+      document.getElementById("tbl-creator").innerHTML = crHtml.join("");
+
+      // 3. 入口分布表
+      const tabHtml = ["<thead><tr><th>入口编号</th><th>常规占比(%)</th><th>随机占比(%)</th><th>常规点击率(%)</th><th>常规长播率(%)</th></tr></thead><tbody>"];
+      PAYLOAD.tabs.forEach(r => {
+        tabHtml.push(`<tr><td>入口 ${r.tab}${r.tab===1?"（主推荐）":""}</td><td>${r.std_share_pct}%</td><td>${r.rand_share_pct}%</td><td>${r.std_click_pct}%</td><td>${r.std_lv_pct}%</td></tr>`);
+      });
+      tabHtml.push("</tbody>");
+      document.getElementById("tbl-tabs").innerHTML = tabHtml.join("");
+
+      // 4. AB 对比检验表
+      const abHtml = ["<thead><tr><th>核对指标</th><th>常规推荐</th><th>纯随机对照</th><th>绝对差值</th><th>相对变化(%)</th></tr></thead><tbody>"];
+      PAYLOAD.ab.forEach(r => {
+        abHtml.push(`<tr><td>${r.metric_cn}</td><td><strong>${r.std_value}</strong></td><td>${r.rand_value}</td><td>${r.abs_diff > 0 ? "+" : ""}${r.abs_diff}</td><td>${r.rel_lift_pct > 0 ? "+" : ""}${r.rel_lift_pct}%</td></tr>`);
+      });
+      abHtml.push("</tbody>");
+      document.getElementById("tbl-ab").innerHTML = abHtml.join("");
+
+      // 5. 人群分层表
+      const trHtml = ["<thead><tr><th>活跃分层</th><th>常规展示(次)</th><th>常规长播率(%)</th><th>随机长播率(%)</th><th>算法绝对提升(个百分点)</th></tr></thead><tbody>"];
+      PAYLOAD.tiers.forEach(r => {
+        trHtml.push(`<tr><td>${r.active_tier_cn}</td><td>${r.std_exposures.toLocaleString()}次</td><td>${r.std_lv_pct}%</td><td>${r.rand_lv_pct}%</td><td><strong>+${r.lv_gain_pp}个百分点</strong></td></tr>`);
+      });
+      trHtml.push("</tbody>");
+      document.getElementById("tbl-tiers").innerHTML = trHtml.join("");
+
+      // 6. 重排权衡表
+      const rkHtml = ["<thead><tr><th>重排方案</th><th>前20%点击率(%)</th><th>前20%长播率(%)</th><th>反感频率(次/万次)</th><th>平均播放(秒)</th></tr></thead><tbody>"];
+      PAYLOAD.rerank.forEach(r => {
+        const hl = r.policy_name.includes("均衡多目标") ? " style='background:#FDF0E3;font-weight:700'" : "";
+        rkHtml.push(`<tr${hl}><td>${r.policy_name}</td><td>${r.click_rate_pct}%</td><td>${r.long_view_rate_pct}%</td><td>${r.hate_per_10000}次/万次</td><td>${r.avg_play_s}秒</td></tr>`);
+      });
+      rkHtml.push("</tbody>");
+      document.getElementById("tbl-rerank").innerHTML = rkHtml.join("");
+
+      // 7. 互动漏斗表
+      const fnHtml = ["<thead><tr><th>互动深度环节</th><th>常规推荐比例(%)</th><th>纯随机对照(%)</th><th>策略放大倍数(倍)</th></tr></thead><tbody>"];
+      PAYLOAD.funnel.forEach(r => {
+        fnHtml.push(`<tr><td>${r.stage_name}</td><td><strong>${r.std_rate_pct}%</strong></td><td>${r.rand_rate_pct}%</td><td><strong>${r.lift_multiplier}倍</strong></td></tr>`);
+      });
+      fnHtml.push("</tbody>");
+      document.getElementById("tbl-funnel").innerHTML = fnHtml.join("");
+
+      // 8. 去偏效果拆解表（原始文本已在导出阶段完成平实中文清洗）
+      const opHtml = ["<thead><tr><th>评估阶段</th><th>点击率(%)</th><th>长播率(%)</th><th>净贡献拆解(个百分点)</th></tr></thead><tbody>"];
+      PAYLOAD.ope.forEach(r => {
+        opHtml.push(`<tr><td>${r.eval_stage}</td><td>${r.ctr_pct}%</td><td><strong>${r.long_view_pct}%</strong></td><td>${r.stage_order === 1 ? "基准水平" : "+" + r.lvr_delta_pp + "个百分点"}</td></tr>`);
+      });
+      opHtml.push("</tbody>");
+      document.getElementById("tbl-ope").innerHTML = opHtml.join("");
+
+      // 9. 新标签探索与多样性留存表
+      const bbHtml = ["<thead><tr><th>分析维度</th><th>分组分层</th><th>核心指标</th><th>辅助指标</th><th>反感频率(次/万次)</th></tr></thead><tbody>"];
+      PAYLOAD.bubble.forEach(r => {
+        bbHtml.push(`<tr><td>${r.section}</td><td>${r.group_label} · ${r.stream_or_tier}</td><td><strong>${r.metric_primary}</strong></td><td>${r.metric_secondary}</td><td>${r.hate_per_10000}次/万次</td></tr>`);
+      });
+      bbHtml.push("</tbody>");
+      document.getElementById("tbl-bubble").innerHTML = bbHtml.join("");
+
+      // 10. 评论区停留深度表
+      const cmHtml = ["<thead><tr><th>评论停留档位</th><th>占比(%)</th><th>长播率(%)</th><th>关注转化率(%)</th><th>反感频率(次/万次)</th></tr></thead><tbody>"];
+      PAYLOAD.comment_stay.forEach(r => {
+        cmHtml.push(`<tr><td>${r.stay_tier}</td><td>${r.share_pct}%</td><td>${r.lvr_pct}%</td><td><strong>${r.follow_pct}%</strong></td><td>${r.hate_per_10000}次/万次</td></tr>`);
+      });
+      cmHtml.push("</tbody>");
+      document.getElementById("tbl-cmt").innerHTML = cmHtml.join("");
+
+      // 11. 播放留存与发布天数对比表
+      const svHtml = ["<thead><tr><th>分析维度</th><th>分档标签</th><th>常规指标(%)</th><th>随机无偏(%)</th><th>常规占比(%)</th></tr></thead><tbody>"];
+      PAYLOAD.survival.filter(r => r.group_order <= 4 || r.section_type === "发布天数衰减").forEach(r => {
+        svHtml.push(`<tr><td>${r.section_type}</td><td>${r.group_label}</td><td><strong>${r.std_rate_pct}%</strong></td><td>${r.rand_rate_pct}%</td><td>${r.std_share_pct}%</td></tr>`);
+      });
+      svHtml.push("</tbody>");
+      document.getElementById("tbl-surv").innerHTML = svHtml.join("");
+
+      // 12. 单次连续观看位置与注册时长表
+      const ftHtml = ["<thead><tr><th>分析维度</th><th>位置或注册时长</th><th>曝光量</th><th>点击率(%)</th><th>长播率(%)</th><th>反感或关注</th></tr></thead><tbody>"];
+      PAYLOAD.fatigue.forEach(r => {
+        ftHtml.push(`<tr><td>${r.section_type}</td><td>${r.group_label}</td><td>${r.exposures.toLocaleString()}</td><td>${r.ctr_pct}%</td><td><strong>${r.long_view_pct}%</strong></td><td>${r.secondary_metric}</td></tr>`);
+      });
+      ftHtml.push("</tbody>");
+      document.getElementById("tbl-fat").innerHTML = ftHtml.join("");
+
+      // 初始化潜力视频时长下拉框
+      const sel = document.getElementById("gem-dur-filter");
+      const durOrder = ["极短视频(10秒内)", "短视频(10至20秒)", "中短视频(20至35秒)", "中短叙事(35至60秒)", "中长视频(60至120秒)", "长视频(120秒以上)"];
+      const durs = [...new Set(PAYLOAD.gems.map(g => g.duration_bucket))].sort((a, b) => durOrder.indexOf(a) - durOrder.indexOf(b));
+      durs.forEach(d => { const o = document.createElement("option"); o.value = d; o.textContent = d; sel.appendChild(o); });
+      renderGems();
+
+      // 渲染图集（兼容本地与 GitHub Pages 双路径）
+      const gal = PAYLOAD.charts.map(c => {
+        const primaryUrl = resolveAssetUrl(c.src);
+        const fallbackUrl = `${REPO_RAW_BASE}/${c.src.replace(/^(\.\.\/)+/, "")}`;
+        return `<div class="chart-item"><h3>${c.idx} · ${c.title}</h3><img src="${primaryUrl}" onerror="this.onerror=null;this.src='${fallbackUrl}'" loading="lazy" alt="${c.title}"/></div>`;
+      }).join("");
+      document.getElementById("gallery-box").innerHTML = gal;
+    }
+
+    function renderGems() {
+      const dur = document.getElementById("gem-dur-filter").value;
+      const minLv = Number(document.getElementById("gem-lv-slider").value);
+      document.getElementById("gem-lv-lbl").textContent = minLv + "%";
+      const filtered = PAYLOAD.gems.filter(g => (dur === "ALL" || g.duration_bucket === dur) && (g.ips_long_view_rate * 100.0 >= minLv));
+      const rows = ["<thead><tr><th>视频编号</th><th>内容主标签</th><th>时长档位</th><th>常规展示(次)</th><th>随机测试(次)</th><th>去偏长播率(%)</th><th>综合效用(分)</th></tr></thead><tbody>"];
+      filtered.slice(0, 25).forEach(g => {
+        rows.push(`<tr><td>${g.video_id}</td><td>标签 ${g.primary_tag}</td><td>${g.duration_bucket}</td><td>${g.std_exp_cnt}次</td><td>${g.rand_exp_cnt}次</td><td><strong>${(g.ips_long_view_rate*100).toFixed(1)}%</strong></td><td>${g.multi_obj_utility_score.toFixed(1)}分</td></tr>`);
+      });
+      rows.push("</tbody>");
+      document.getElementById("tbl-gems").innerHTML = rows.join("");
+    }
+
+    function updateSimulator() {
+      const ratio = Number(document.getElementById("sim-ratio").value);
+      const intensity = Number(document.getElementById("sim-int").value);
+      const tag = ratio <= 7 ? "偏保守" : (ratio >= 13 ? "进取型" : "基准情景");
+      document.getElementById("sim-ratio-lbl").textContent = `${ratio}% (${tag})`;
+      document.getElementById("sim-int-lbl").textContent = `${intensity.toFixed(1)}倍`;
+
+      // 基于真实基准测算行按比例同步换算
+      const baseRows = PAYLOAD.impact.filter(x => x.scenario === "基准情景");
+      const l1 = baseRows.find(x => x.lever_name.includes("潜力"));
+      const l2 = baseRows.find(x => x.lever_name.includes("广告"));
+      const l3 = baseRows.find(x => x.lever_name.includes("低活"));
+      const lvAdd = Math.round(l1.annual_quality_views_add * (ratio / 10.0) + (l2.annual_quality_views_add + l3.annual_quality_views_add) * intensity);
+      const hrAdd = l1.annual_watch_hours_add * (ratio / 10.0) + (l2.annual_watch_hours_add + l3.annual_watch_hours_add) * intensity;
+      const htRed = Math.round(l1.annual_hate_reduced * (ratio / 10.0) + (l2.annual_hate_reduced + l3.annual_hate_reduced) * intensity);
+
+      document.getElementById("sim-out-lv").textContent = `+${lvAdd.toLocaleString()}次`;
+      document.getElementById("sim-out-hrs").textContent = `+${hrAdd.toFixed(1)}小时`;
+      document.getElementById("sim-out-hate").textContent = `-${htRed.toLocaleString()}次`;
+    }
+
+    function renderSvgCharts() {
+      // 1. 30天每日长播完播率交互 SVG 双折线图
+      const svg1 = document.getElementById("svg-daily-lvr");
+      const dates = [...new Set(PAYLOAD.daily.map(d => d.event_date_str))].sort();
+      const stdRows = PAYLOAD.daily.filter(d => d.stream_code !== "random_exp");
+      const rndRows = PAYLOAD.daily.filter(d => d.stream_code === "random_exp");
+      const W = 640, H = 250, PL = 46, PR = 18, PT = 20, PB = 34;
+      const pw = W - PL - PR, ph = H - PT - PB;
+      const xAt = i => PL + (dates.length > 1 ? (i / (dates.length - 1)) * pw : 0);
+      const yAt = v => PT + ph - (Math.min(Math.max(v, 0), 45) / 45) * ph;
+      let parts = [];
+      [0, 10, 20, 30, 40].forEach(v => {
+        const y = yAt(v).toFixed(1);
+        parts.push(`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="#E2DDF0" stroke-dasharray="4 3"/>`);
+        parts.push(`<text x="${PL-6}" y="${Number(y)+3}" text-anchor="end" font-size="10" fill="#52527A">${v}%</text>`);
+      });
+      const baseY = yAt(8.53).toFixed(1);
+      parts.push(`<line x1="${PL}" y1="${baseY}" x2="${W-PR}" y2="${baseY}" stroke="#D95375" stroke-width="1.4" stroke-dasharray="6 4"/>`);
+      parts.push(`<text x="${W-PR-4}" y="${Number(baseY)-4}" text-anchor="end" font-size="10" fill="#D95375" font-weight="700">随机基准8.53%</text>`);
+      const stdPts = stdRows.map(r => `${xAt(dates.indexOf(r.event_date_str)).toFixed(1)},${yAt(r.long_view_rate_pct).toFixed(1)}`).join(" ");
+      const rndPts = rndRows.map(r => `${xAt(dates.indexOf(r.event_date_str)).toFixed(1)},${yAt(r.long_view_rate_pct).toFixed(1)}`).join(" ");
+      parts.push(`<polyline fill="none" stroke="#E0783E" stroke-width="2.5" points="${stdPts}"/>`);
+      parts.push(`<polyline fill="none" stroke="#5B5CE6" stroke-width="2.5" points="${rndPts}"/>`);
+      stdRows.forEach(r => {
+        const cx = xAt(dates.indexOf(r.event_date_str)).toFixed(1), cy = yAt(r.long_view_rate_pct).toFixed(1);
+        parts.push(`<circle cx="${cx}" cy="${cy}" r="3" fill="#E0783E"><title>${r.event_date_str} ${r.stream_cn}: 长播率 ${r.long_view_rate_pct}%</title></circle>`);
+      });
+      rndRows.forEach(r => {
+        const cx = xAt(dates.indexOf(r.event_date_str)).toFixed(1), cy = yAt(r.long_view_rate_pct).toFixed(1);
+        parts.push(`<circle cx="${cx}" cy="${cy}" r="3" fill="#5B5CE6"><title>${r.event_date_str} ${r.stream_cn}: 长播率 ${r.long_view_rate_pct}%</title></circle>`);
+      });
+      [0, Math.floor(dates.length / 2), dates.length - 1].forEach(idx => {
+        if (dates[idx]) parts.push(`<text x="${xAt(idx).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="10" fill="#64678F">${dates[idx]}</text>`);
+      });
+      parts.push(`<line x1="${PL+8}" y1="10" x2="${PL+28}" y2="10" stroke="#E0783E" stroke-width="2.5"/><text x="${PL+33}" y="13" font-size="10" fill="#2F315B">常规推荐流</text>`);
+      parts.push(`<line x1="${PL+108}" y1="10" x2="${PL+128}" y2="10" stroke="#5B5CE6" stroke-width="2.5"/><text x="${PL+133}" y="13" font-size="10" fill="#2F315B">纯随机对照流</text>`);
+      svg1.innerHTML = parts.join("");
+
+      // 2. 展示十等分流量分配与去偏长播率 SVG 组合图
+      const svg2 = document.getElementById("svg-deciles-ips");
+      const dec = PAYLOAD.deciles || [];
+      let p2 = [];
+      const maxBar = 75, maxLine = 20;
+      const yB = v => PT + ph - (Math.min(v, maxBar) / maxBar) * ph;
+      const yL = v => PT + ph - (Math.min(v, maxLine) / maxLine) * ph;
+      [0, 25, 50, 75].forEach(v => {
+        const y = yB(v).toFixed(1);
+        p2.push(`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="#E2DDF0" stroke-dasharray="4 3"/>`);
+        p2.push(`<text x="${PL-6}" y="${Number(y)+3}" text-anchor="end" font-size="10" fill="#64678F">${v}%</text>`);
+      });
+      const stepW = pw / Math.max(dec.length, 1);
+      const barW = Math.max(stepW * 0.56, 12);
+      const linePts = [];
+      dec.forEach((d, i) => {
+        const cx = PL + stepW * (i + 0.5);
+        const bx = (cx - barW / 2).toFixed(1);
+        const by = yB(d.std_exp_share_pct).toFixed(1);
+        const bh = Math.max(PT + ph - Number(by), 1).toFixed(1);
+        p2.push(`<rect x="${bx}" y="${by}" width="${barW.toFixed(1)}" height="${bh}" rx="3" fill="#5B5CE6" opacity="0.88"><title>${d.exposure_decile} 常规占比 ${d.std_exp_share_pct}% | 去偏长播 ${d.avg_ips_lv_pct}%</title></rect>`);
+        p2.push(`<text x="${cx.toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="10" fill="#64678F">${d.exposure_decile}</text>`);
+        linePts.push(`${cx.toFixed(1)},${yL(d.avg_ips_lv_pct).toFixed(1)}`);
+      });
+      p2.push(`<polyline fill="none" stroke="#E0783E" stroke-width="2.5" points="${linePts.join(" ")}"/>`);
+      dec.forEach((d, i) => {
+        const cx = (PL + stepW * (i + 0.5)).toFixed(1), cy = yL(d.avg_ips_lv_pct).toFixed(1);
+        p2.push(`<circle cx="${cx}" cy="${cy}" r="3.5" fill="#E0783E" stroke="#FFFFFF" stroke-width="1"><title>${d.exposure_decile} 去偏长播率 ${d.avg_ips_lv_pct}%</title></circle>`);
+      });
+      p2.push(`<rect x="${PL+8}" y="5" width="14" height="9" rx="2" fill="#5B5CE6" opacity="0.88"/><text x="${PL+27}" y="13" font-size="10" fill="#2F315B">常规曝光占比</text>`);
+      p2.push(`<line x1="${PL+108}" y1="10" x2="${PL+128}" y2="10" stroke="#E0783E" stroke-width="2.5"/><text x="${PL+133}" y="13" font-size="10" fill="#2F315B">去偏真实长播率</text>`);
+      svg2.innerHTML = p2.join("");
+    }
+
+    wireDeliveredLinks();
+    renderSvgCharts();
+    renderTables();
+    updateSimulator();
+  </script>
+</body>
+</html>

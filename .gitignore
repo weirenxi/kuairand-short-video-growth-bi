@@ -1,0 +1,41 @@
+# 原始数据、分析结果与本地数据库
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/data/*.db
+/data/*.db-*
+/data/*.sqlite*
+/.local/
+
+# 仅发布当前报表
+*.pbix
+!/powerbi/kuairand_shortvideo_bi.pbix
+.pbi/
+*.pbit
+*.abf
+
+# Python 环境与本地配置
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.coverage
+.env
+.env.*
+.vscode/
+.idea/
+
+# 系统与临时文件
+*.log
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

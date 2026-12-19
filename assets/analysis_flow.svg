@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 836" role="img" aria-labelledby="title desc">
+<title id="title">6 张短视频日志与特征表分析流程</title>
+<desc id="desc">两种数据处理方式汇合后核对指标，完成分析和交付。试点后按虚线返回复核。</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5145AC"/></marker></defs>
+<rect width="900" height="836" rx="20" fill="#F5F8FC"/>
+<g fill="none" stroke="#5145AC" stroke-width="2.6" marker-end="url(#arrow)">
+<path d="M450 104V122H226V141"/><path d="M450 104V122H674V141"/>
+<path d="M226 227V246H450V262"/><path d="M674 227V246H450V262"/>
+<path d="M450 348V379"/><path d="M450 465V496"/><path d="M450 582V613"/><path d="M450 699V730"/>
+<path d="M678 773H801V305H680" stroke-dasharray="7 6"/>
+</g>
+<g font-family="Microsoft YaHei, PingFang SC, sans-serif" text-anchor="middle">
+<text x="800" y="290" fill="#5145AC" font-size="17">试点后复核</text>
+<rect x="222" y="18" width="456" height="86" rx="12" fill="white" stroke="#5145AC"/>
+<text x="450" y="51" font-size="22" font-weight="700" fill="#5145AC">原始数据</text>
+<text x="450" y="82" font-size="20" fill="#1D3046">6 张短视频日志与特征表</text>
+<rect x="20" y="141" width="412" height="86" rx="12" fill="white" stroke="#5145AC"/>
+<text x="226" y="174" font-size="22" font-weight="700" fill="#5145AC">MySQL 数仓</text>
+<text x="226" y="205" font-size="20" fill="#1D3046">对齐实验日期和推荐入口</text>
+<rect x="468" y="141" width="412" height="86" rx="12" fill="white" stroke="#5145AC"/>
+<text x="674" y="174" font-size="22" font-weight="700" fill="#5145AC">Python 直读 CSV</text>
+<text x="674" y="205" font-size="20" fill="#1D3046">复核曝光口径</text>
+<rect x="222" y="262" width="456" height="86" rx="12" fill="white" stroke="#5145AC"/>
+<text x="450" y="295" font-size="22" font-weight="700" fill="#5145AC">指标核对</text>
+<text x="450" y="326" font-size="20" fill="#1D3046">检查样本范围与分母</text>
+<rect x="222" y="379" width="456" height="86" rx="12" fill="white" stroke="#5145AC"/>
+<text x="450" y="412" font-size="22" font-weight="700" fill="#5145AC">专题分析</text>
+<text x="450" y="443" font-size="20" fill="#1D3046">曝光重加权与用户内排序评估</text>
+<rect x="222" y="496" width="456" height="86" rx="12" fill="white" stroke="#5145AC"/>
+<text x="450" y="529" font-size="22" font-weight="700" fill="#5145AC">结果交付</text>
+<text x="450" y="560" font-size="20" fill="#1D3046">图表、简报、看板与演示</text>
+<rect x="222" y="613" width="456" height="86" rx="12" fill="white" stroke="#5145AC"/>
+<text x="450" y="646" font-size="22" font-weight="700" fill="#5145AC">建议试点</text>
+<text x="450" y="677" font-size="20" fill="#1D3046">为低曝光候选视频保留探索位</text>
+<rect x="222" y="730" width="456" height="86" rx="12" fill="white" stroke="#5145AC"/>
+<text x="450" y="763" font-size="22" font-weight="700" fill="#5145AC">复盘指标</text>
+<text x="450" y="794" font-size="20" fill="#1D3046">长播率与负反馈率</text>
+</g>
+</svg>
